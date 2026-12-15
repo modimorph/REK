@@ -13,3 +13,8 @@ final/
 *.pem
 *.key
 .DS_Store
+.claude/settings.local.json
+.claude/sessions/
+.claude/conversations/
+CLAUDE.local.md
+reviews/

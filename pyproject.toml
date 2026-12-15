@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rek"
+version = "1.0.0"
+description = "REK v1: reverse engineer row-wise tensor kernels from black-box behavior and emit verified CPU and GPU implementations"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+gpu = ["torch>=2.4", "triton>=3.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = [
+    "device: requires the assigned RTX 4090 over ssh (skipped unless REK_GPU=1)",
+    "slow: longer end-to-end tests",
+]

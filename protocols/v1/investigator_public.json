@@ -1,0 +1,277 @@
+{
+ "acceptance": {
+  "confirmation_slots": 2,
+  "fit": "inversion median, 65-point log sweep over the epsilon bounds, 32-step golden refinement, endpoints tested, feasible interval by bisection (estimate, not rigorous)",
+  "max_relative_epsilon_spread": 0.02,
+  "min_magnitude_decades": 3,
+  "min_widths_above_one": 2
+ },
+ "caps": {
+  "elements": 65536,
+  "queries": 16,
+  "seconds": 30.0
+ },
+ "epsilon_bounds": [
+  1e-07,
+  0.001
+ ],
+ "families": [
+  "rms",
+  "layer",
+  "l2",
+  "rms_out",
+  "softmax",
+  "silu",
+  "gelu_exact",
+  "gelu_tanh"
+ ],
+ "family_definitions": {
+  "gelu_exact": "0.5 * x * (1 + erf(x / sqrt(2)))",
+  "gelu_tanh": "0.5 * x * (1 + tanh(sqrt(2/pi) * (x + 0.044715 * x^3)))",
+  "l2": "x / sqrt(sum(x^2) + e)",
+  "layer": "(x - mean(x)) / sqrt(mean((x - mean(x))^2) + e)",
+  "rms": "x / sqrt(mean(x^2) + e)",
+  "rms_out": "x / (sqrt(mean(x^2)) + e)",
+  "silu": "x * sigmoid(x)",
+  "softmax": "exp(x - max(x)) / sum(exp(x - max(x)))"
+ },
+ "parameterized_families": [
+  "rms",
+  "layer",
+  "l2",
+  "rms_out"
+ ],
+ "probe_bank": {
+  "bank": [
+   {
+    "elements": 21,
+    "index": 0,
+    "name": "mixed7",
+    "purpose": "Mixed signs, nonsymmetric, nonzero mean at width 7: centering, ordering, odd symmetry, saturation",
+    "role": "bank",
+    "shape": [
+     3,
+     7
+    ]
+   },
+   {
+    "elements": 203,
+    "index": 1,
+    "name": "scale_rows",
+    "purpose": "Rows spanning scales 1e-8 to 1e-1: epsilon location and scale",
+    "role": "bank",
+    "shape": [
+     29,
+     7
+    ]
+   },
+   {
+    "elements": 32,
+    "index": 2,
+    "name": "gelu_points",
+    "purpose": "Values around +-0.5..+-5: exact versus tanh GELU and sigmoid weighting",
+    "role": "bank",
+    "shape": [
+     2,
+     16
+    ]
+   },
+   {
+    "elements": 21,
+    "index": 3,
+    "name": "zero_const",
+    "purpose": "All-zero row plus nonzero constant rows: division protection, centering, softmax normalization",
+    "role": "bank",
+    "shape": [
+     3,
+     7
+    ]
+   },
+   {
+    "elements": 21,
+    "index": 4,
+    "name": "shift",
+    "purpose": "Repeated row with a constant shift: translation invariance and cancellation",
+    "role": "bank",
+    "shape": [
+     3,
+     7
+    ]
+   },
+   {
+    "elements": 28,
+    "index": 5,
+    "name": "double_width",
+    "purpose": "Same pattern concatenated with itself at double width: sum versus mean normalization",
+    "role": "bank",
+    "shape": [
+     2,
+     14
+    ]
+   },
+   {
+    "elements": 36,
+    "index": 6,
+    "name": "moved_one_hot",
+    "purpose": "One nonzero coordinate moved between positions: order dependence and reduction axis",
+    "role": "bank",
+    "shape": [
+     4,
+     9
+    ]
+   },
+   {
+    "elements": 16,
+    "index": 7,
+    "name": "extremes",
+    "purpose": "One large positive and negative coordinate: stable exponential and reduction",
+    "role": "bank",
+    "shape": [
+     2,
+     8
+    ]
+   },
+   {
+    "elements": 7,
+    "index": 8,
+    "name": "row_alone",
+    "purpose": "Independent row alone: compare with rows_together for cross-row effects",
+    "role": "bank",
+    "shape": [
+     1,
+     7
+    ]
+   },
+   {
+    "elements": 21,
+    "index": 9,
+    "name": "rows_together",
+    "purpose": "Independent rows together: unexpected cross-row effects",
+    "role": "bank",
+    "shape": [
+     3,
+     7
+    ]
+   },
+   {
+    "elements": 18,
+    "index": 10,
+    "name": "width1",
+    "purpose": "Width 1 across magnitudes: degenerate equivalences",
+    "role": "bank",
+    "shape": [
+     18,
+     1
+    ]
+   },
+   {
+    "elements": 66,
+    "index": 11,
+    "name": "odd33",
+    "purpose": "Larger odd width 33, normal draws: indexing assumptions",
+    "role": "bank",
+    "shape": [
+     2,
+     33
+    ]
+   },
+   {
+    "elements": 387,
+    "index": 12,
+    "name": "wide129",
+    "purpose": "Odd width 129 uniform in [-8, 8]: indexing and reductions",
+    "role": "bank",
+    "shape": [
+     3,
+     129
+    ]
+   },
+   {
+    "elements": 527,
+    "index": 13,
+    "name": "scale_rows_w31",
+    "purpose": "Width 31 rows spanning scales 1e-8 to 1: epsilon with a width change",
+    "role": "bank",
+    "shape": [
+     17,
+     31
+    ]
+   },
+   {
+    "elements": 48,
+    "index": 14,
+    "name": "near_const",
+    "purpose": "Near-constant rows around +-1 with small perturbations: centered cancellation",
+    "role": "bank",
+    "shape": [
+     3,
+     16
+    ]
+   }
+  ],
+  "confirmations": [
+   {
+    "elements": 264,
+    "index": 1000,
+    "name": "confirm_scaled_0",
+    "purpose": "Reserved confirmation: width 33, mixed row scales, nonzero mean",
+    "role": "confirm",
+    "shape": [
+     8,
+     33
+    ]
+   },
+   {
+    "elements": 508,
+    "index": 1001,
+    "name": "confirm_wide_1",
+    "purpose": "Reserved confirmation: width 127 uniform rows plus a sparse outlier row",
+    "role": "confirm",
+    "shape": [
+     4,
+     127
+    ]
+   },
+   {
+    "elements": 264,
+    "index": 1002,
+    "name": "confirm_scaled_2",
+    "purpose": "Reserved confirmation: width 33, mixed row scales, nonzero mean",
+    "role": "confirm",
+    "shape": [
+     8,
+     33
+    ]
+   },
+   {
+    "elements": 508,
+    "index": 1003,
+    "name": "confirm_wide_3",
+    "purpose": "Reserved confirmation: width 127 uniform rows plus a sparse outlier row",
+    "role": "confirm",
+    "shape": [
+     4,
+     127
+    ]
+   }
+  ],
+  "root_seed": 1380272945,
+  "seed": 0,
+  "total_elements": 2996
+ },
+ "schema": "rek.investigator-public/1",
+ "tolerances": {
+  "cpu": {
+   "atol": 2e-06,
+   "rtol": 2e-05
+  },
+  "fit": {
+   "atol": 2e-06,
+   "rtol": 2e-05
+  },
+  "gpu": {
+   "atol": 2e-05,
+   "rtol": 0.0002
+  }
+ }
+}

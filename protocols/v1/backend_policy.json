@@ -1,0 +1,18 @@
+{
+ "benchmark_rule": "first eligible recovered target in lexicographic opaque ID order; shapes [1,1024],[16,4096],[64,4096]; comparator PyTorch eager composite of the same equation and epsilon",
+ "decided_utc": "2026-12-15T21:08:00Z",
+ "evidence": "tests/backend device suite, 8 families x 8 widths x 2 rows x 6 classes passed on RTX 4090 before any final challenge existed",
+ "gpu_families": [
+  "rms",
+  "layer",
+  "l2",
+  "rms_out",
+  "softmax",
+  "silu",
+  "gelu_exact",
+  "gelu_tanh"
+ ],
+ "launch_policy": "one program per row, BLOCK=next_power_of_2(width)<=4096, num_warps fixed by BLOCK, no tuning on final shapes",
+ "schema": "rek.backend_policy/1",
+ "selection_rule": "emit a Triton kernel for every identified prediction whose family is listed; no per-target choice; no final-label input"
+}

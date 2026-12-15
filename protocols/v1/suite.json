@@ -1,0 +1,123 @@
+{
+ "contract": {
+  "abs_bound": 4096.0,
+  "axis": -1,
+  "dtype": "float32",
+  "layout": "C",
+  "output": "same-shape-float32",
+  "rank": 2,
+  "rows": [
+   1,
+   64
+  ],
+  "width": [
+   1,
+   4096
+  ]
+ },
+ "control_ranges": {
+  "affine.offset": [
+   0.2,
+   0.8
+  ],
+  "affine.slope": [
+   0.5,
+   1.5
+  ],
+  "gain_norm.epsilon": [
+   1e-07,
+   0.001
+  ],
+  "gain_norm.gain": [
+   1.3,
+   1.8
+  ]
+ },
+ "controls": [
+  "reverse",
+  "affine",
+  "square",
+  "gain_norm"
+ ],
+ "denominators": {
+  "recovery": 12,
+  "rejection": 4,
+  "targets": 16
+ },
+ "epsilon_strata": [
+  [
+   1e-07,
+   1e-05,
+   "half-open"
+  ],
+  [
+   1e-05,
+   0.001,
+   "closed"
+  ]
+ ],
+ "holdout": {
+  "classes": [
+   "normal",
+   "uniform8",
+   "logscale",
+   "zeros",
+   "constant",
+   "near_constant",
+   "sparse_outlier",
+   "large_alternating"
+  ],
+  "per_target": 192,
+  "rows": [
+   1,
+   9
+  ],
+  "widths": [
+   1,
+   2,
+   7,
+   31,
+   32,
+   33,
+   127,
+   128,
+   129,
+   511,
+   1024,
+   4096
+  ]
+ },
+ "ir_schema": "rek.ir/1",
+ "param_rel_tolerance": 0.01,
+ "protocol_rev": "rek.proto/1",
+ "query_caps": {
+  "elements": 65536,
+  "queries": 16,
+  "seconds": 30.0
+ },
+ "schema": "rek.suite/1",
+ "supported": {
+  "gelu_exact": 1,
+  "gelu_tanh": 1,
+  "l2": 2,
+  "layer": 2,
+  "rms": 2,
+  "rms_out": 2,
+  "silu": 1,
+  "softmax": 1
+ },
+ "tolerances": {
+  "cpu": {
+   "atol": 2e-06,
+   "rtol": 2e-05
+  },
+  "fit": {
+   "atol": 2e-06,
+   "rtol": 2e-05
+  },
+  "gpu": {
+   "atol": 2e-05,
+   "rtol": 0.0002
+  }
+ }
+}

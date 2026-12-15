@@ -1,0 +1,32 @@
+{
+  "schema": "rek.devcases/1",
+  "note": "Public development cases with public labels and parameters. Never final evidence.",
+  "seed": 20261215,
+  "cases": [
+    {"case": "rms_lo_edge", "kind": "family", "family": "rms", "epsilon": 1.37e-07},
+    {"case": "rms_lo", "kind": "family", "family": "rms", "epsilon": 3.71e-06},
+    {"case": "rms_hi", "kind": "family", "family": "rms", "epsilon": 4.63e-05},
+    {"case": "rms_hi_edge", "kind": "family", "family": "rms", "epsilon": 8.61e-04},
+    {"case": "layer_lo_edge", "kind": "family", "family": "layer", "epsilon": 1.13e-07},
+    {"case": "layer_lo", "kind": "family", "family": "layer", "epsilon": 2.29e-06},
+    {"case": "layer_hi", "kind": "family", "family": "layer", "epsilon": 1.77e-05},
+    {"case": "layer_hi_edge", "kind": "family", "family": "layer", "epsilon": 9.43e-04},
+    {"case": "l2_lo_edge", "kind": "family", "family": "l2", "epsilon": 1.51e-07},
+    {"case": "l2_lo", "kind": "family", "family": "l2", "epsilon": 6.07e-06},
+    {"case": "l2_hi", "kind": "family", "family": "l2", "epsilon": 2.71e-04},
+    {"case": "l2_hi_edge", "kind": "family", "family": "l2", "epsilon": 7.89e-04},
+    {"case": "rms_out_lo_edge", "kind": "family", "family": "rms_out", "epsilon": 1.29e-07},
+    {"case": "rms_out_lo", "kind": "family", "family": "rms_out", "epsilon": 8.33e-06},
+    {"case": "rms_out_hi", "kind": "family", "family": "rms_out", "epsilon": 3.14e-05},
+    {"case": "rms_out_hi_edge", "kind": "family", "family": "rms_out", "epsilon": 9.07e-04},
+    {"case": "softmax", "kind": "family", "family": "softmax"},
+    {"case": "silu", "kind": "family", "family": "silu"},
+    {"case": "gelu_exact", "kind": "family", "family": "gelu_exact"},
+    {"case": "gelu_tanh", "kind": "family", "family": "gelu_tanh"},
+    {"case": "ctrl_reverse", "kind": "control", "control": "reverse"},
+    {"case": "ctrl_affine", "kind": "control", "control": "affine", "slope": 0.83, "offset": 0.47},
+    {"case": "ctrl_square", "kind": "control", "control": "square"},
+    {"case": "ctrl_gain_norm", "kind": "control", "control": "gain_norm", "gain": 1.57, "epsilon": 2.3e-05},
+    {"case": "ctrl_corrupt_rms", "kind": "control", "control": "corrupt_coordinate", "family": "rms", "epsilon": 4.1e-06, "delta": 0.002}
+  ]
+}
