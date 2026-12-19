@@ -1,0 +1,309 @@
+{
+ "batch": "dev",
+ "schema": "rek.v2.dev_reveal/1",
+ "targets": [
+  {
+   "behaviour": "rows_scale",
+   "class": "negative",
+   "contract": {
+    "inputs": [
+     "x"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {},
+   "target_id": "t2b3364670bd5"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "x"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "spec": {
+    "inputs": [
+     "x"
+    ],
+    "nodes": [
+     {
+      "name": "x",
+      "op": "in"
+     },
+     {
+      "op": "const",
+      "value": 1.128
+     },
+     {
+      "args": [
+       0,
+       1
+      ],
+      "op": "mul"
+     },
+     {
+      "args": [
+       2
+      ],
+      "op": "tanh"
+     }
+    ],
+    "outputs": {
+     "out": 3
+    }
+   },
+   "target_id": "t4dc57e83b4f9"
+  },
+  {
+   "behaviour": "median_center",
+   "class": "negative",
+   "contract": {
+    "inputs": [
+     "x"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {},
+   "target_id": "t8a5589e28c66"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "x"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "spec": {
+    "inputs": [
+     "x"
+    ],
+    "nodes": [
+     {
+      "name": "x",
+      "op": "in"
+     },
+     {
+      "args": [
+       0
+      ],
+      "op": "max"
+     },
+     {
+      "args": [
+       0,
+       1
+      ],
+      "op": "sub"
+     },
+     {
+      "args": [
+       2
+      ],
+      "op": "exp"
+     },
+     {
+      "args": [
+       3
+      ],
+      "op": "sum"
+     },
+     {
+      "args": [
+       3,
+       4
+      ],
+      "op": "div"
+     }
+    ],
+    "outputs": {
+     "out": 5
+    }
+   },
+   "target_id": "t917add2a3859"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "x",
+     "r"
+    ],
+    "outputs": [
+     "out",
+     "residual"
+    ]
+   },
+   "spec": {
+    "inputs": [
+     "x",
+     "r"
+    ],
+    "nodes": [
+     {
+      "name": "x",
+      "op": "in"
+     },
+     {
+      "name": "r",
+      "op": "in"
+     },
+     {
+      "args": [
+       0,
+       1
+      ],
+      "op": "add"
+     },
+     {
+      "args": [
+       2
+      ],
+      "op": "square"
+     },
+     {
+      "args": [
+       3
+      ],
+      "op": "mean"
+     },
+     {
+      "op": "const",
+      "value": 0.00023477525588927993
+     },
+     {
+      "args": [
+       4,
+       5
+      ],
+      "op": "add"
+     },
+     {
+      "args": [
+       6
+      ],
+      "op": "rsqrt"
+     },
+     {
+      "args": [
+       2,
+       7
+      ],
+      "op": "mul"
+     }
+    ],
+    "outputs": {
+     "out": 8,
+     "residual": 2
+    }
+   },
+   "target_id": "t9fad61075177"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "x",
+     "b"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "spec": {
+    "inputs": [
+     "x",
+     "b"
+    ],
+    "nodes": [
+     {
+      "name": "x",
+      "op": "in"
+     },
+     {
+      "args": [
+       0
+      ],
+      "op": "tanh"
+     },
+     {
+      "name": "b",
+      "op": "in"
+     },
+     {
+      "args": [
+       1,
+       2
+      ],
+      "op": "add"
+     }
+    ],
+    "outputs": {
+     "out": 3
+    }
+   },
+   "target_id": "ta40dd2934e53"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "x",
+     "w"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "spec": {
+    "inputs": [
+     "x",
+     "w"
+    ],
+    "nodes": [
+     {
+      "name": "x",
+      "op": "in"
+     },
+     {
+      "args": [
+       0
+      ],
+      "op": "sigmoid"
+     },
+     {
+      "args": [
+       0,
+       1
+      ],
+      "op": "mul"
+     },
+     {
+      "name": "w",
+      "op": "in"
+     },
+     {
+      "args": [
+       2,
+       3
+      ],
+      "op": "mul"
+     }
+    ],
+    "outputs": {
+     "out": 4
+    }
+   },
+   "target_id": "tcba4ba0bb910"
+  }
+ ]
+}

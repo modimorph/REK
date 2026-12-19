@@ -1,0 +1,18 @@
+{
+ "batch": "dev",
+ "commitment": "d1db6b0bcfe6a347783cfb23cc65a427ad759ba65a4be172fbd1830be0bb96d3",
+ "count": 7,
+ "prediction_schema": "rek.pred/2",
+ "rev": "rek.proto/2",
+ "schema": "rek.v2.public_batch/1",
+ "targets": [
+  "t2b3364670bd5",
+  "t4dc57e83b4f9",
+  "t8a5589e28c66",
+  "t917add2a3859",
+  "t9fad61075177",
+  "ta40dd2934e53",
+  "tcba4ba0bb910"
+ ],
+ "worker": "python3 -I custodian_v2/oracle_worker.py --batch dev"
+}

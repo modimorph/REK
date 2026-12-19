@@ -1,0 +1,952 @@
+{
+ "info": {
+  "utc": "2026-12-16T08:40:18+00:00",
+  "python": "3.13.16",
+  "numpy": "2.5.4",
+  "torch": "2.14.1+cu132",
+  "triton": "3.8.0",
+  "device": "NVIDIA GeForce RTX 4090",
+  "cuda": "13.2",
+  "flash_attn": null
+ },
+ "rows": [
+  {
+   "name": "plain_math_f32",
+   "status": "equivalence",
+   "queries": 9,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.38,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.25000000051386034,
+    "softcap": null,
+    "causal": "none",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "softcap"
+   ]
+  },
+  {
+   "name": "is_causal_math_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.15,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.2499999964461754,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "plain_efficient_f32",
+   "status": "equivalence",
+   "queries": 9,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.2499999808388767,
+    "softcap": null,
+    "causal": "none",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "softcap"
+   ]
+  },
+  {
+   "name": "is_causal_efficient_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "plain_auto_f32",
+   "status": "equivalence",
+   "queries": 9,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.11,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.2499999808388767,
+    "softcap": null,
+    "causal": "none",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "softcap"
+   ]
+  },
+  {
+   "name": "is_causal_auto_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "is_causal_cudnn_f32",
+   "outcome": "backend_unavailable",
+   "error": "RuntimeError: No available kernel. Aborting execution."
+  },
+  {
+   "name": "boolmask_bottom_right_math_f32",
+   "status": "identified",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.1,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.2499999964461754,
+    "softcap": null,
+    "causal": "bottom_right",
+    "window": null,
+    "empty_rows": "zero",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "boolmask_bottom_right_efficient_f32",
+   "status": "identified",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.11,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "bottom_right",
+    "window": null,
+    "empty_rows": "zero",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "boolmask_top_left_math_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.2499999964461754,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "boolmask_top_left_efficient_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "scale0p3_is_causal_math_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.30000003260081487,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "scale0p3_is_causal_efficient_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.12,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.3000000329506051,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "scale0p3_plain_auto_f32",
+   "status": "equivalence",
+   "queries": 9,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.11,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 4,
+    "heads_kv": 4,
+    "head_dim": 16,
+    "scale": 0.3000000226366163,
+    "softcap": null,
+    "causal": "none",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "softcap"
+   ]
+  },
+  {
+   "name": "gqa8x2_is_causal_math_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.15,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 8,
+    "heads_kv": 2,
+    "head_dim": 16,
+    "scale": 0.2499999964461754,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "gqa8x2_is_causal_efficient_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.14,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 8,
+    "heads_kv": 2,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "gqa8x2_is_causal_auto_f32",
+   "status": "equivalence",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.14,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 8,
+    "heads_kv": 2,
+    "head_dim": 16,
+    "scale": 0.24999999358619474,
+    "softcap": null,
+    "causal": "top_left",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "gqa8x2_plain_math_f32",
+   "status": "equivalence",
+   "queries": 9,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.11,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:nan,uniform,zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 8,
+    "heads_kv": 2,
+    "head_dim": 16,
+    "scale": 0.25000000051386034,
+    "softcap": null,
+    "causal": "none",
+    "window": null,
+    "empty_rows": "nan",
+    "head_map": [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   "unresolved": [
+    "empty_rows"
+   ],
+   "bounded": [
+    "softcap"
+   ]
+  },
+  {
+   "name": "gqa8x1_boolmask_bottom_right_math_f32",
+   "status": "identified",
+   "queries": 10,
+   "reason": "",
+   "counterexample": {},
+   "seconds": 0.09,
+   "variables": {
+    "scale": "agree",
+    "causal": "agree",
+    "window": "agree",
+    "empty_rows": "observed:zero",
+    "head_map": "agree",
+    "softcap": "agree"
+   },
+   "outcome": "agree",
+   "identified": {
+    "heads_q": 8,
+    "heads_kv": 1,
+    "head_dim": 16,
+    "scale": 0.2499999964461754,
+    "softcap": null,
+    "causal": "bottom_right",
+    "window": null,
+    "empty_rows": "zero",
+    "head_map": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "unresolved": [],
+   "bounded": [
+    "window",
+    "softcap"
+   ]
+  },
+  {
+   "name": "is_causal_flash_f16",
+   "status": "abstain",
+   "queries": 1,
+   "reason": "target raised on a family input",
+   "counterexample": {
+    "probe": "mask_wide",
+    "error": "RuntimeError('No available kernel. Aborting execution.')"
+   },
+   "seconds": 0.0,
+   "outcome": "abstain"
+  },
+  {
+   "name": "is_causal_efficient_f16",
+   "status": "abstain",
+   "queries": 4,
+   "reason": "no causal/window hypothesis explains the visible key ranges",
+   "counterexample": {
+    "mismatches": [
+     {
+      "hypothesis": "none",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..12",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     },
+     {
+      "hypothesis": "top_left",
+      "lq": 1024,
+      "lk": 1024,
+      "row": 6,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.49658203125,
+       0.24658203125,
+       -0.1224365234375
+      ]
+     },
+     {
+      "hypothesis": "bottom_right",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     }
+    ]
+   },
+   "seconds": 0.03,
+   "outcome": "abstain"
+  },
+  {
+   "name": "is_causal_math_f16",
+   "status": "abstain",
+   "queries": 4,
+   "reason": "no causal/window hypothesis explains the visible key ranges",
+   "counterexample": {
+    "mismatches": [
+     {
+      "hypothesis": "none",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..12",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     },
+     {
+      "hypothesis": "top_left",
+      "lq": 1024,
+      "lk": 1024,
+      "row": 6,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.49658203125,
+       0.24658203125,
+       -0.1224365234375
+      ]
+     },
+     {
+      "hypothesis": "bottom_right",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     }
+    ]
+   },
+   "seconds": 0.04,
+   "outcome": "abstain"
+  },
+  {
+   "name": "is_causal_auto_f16",
+   "status": "abstain",
+   "queries": 4,
+   "reason": "no causal/window hypothesis explains the visible key ranges",
+   "counterexample": {
+    "mismatches": [
+     {
+      "hypothesis": "none",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..12",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     },
+     {
+      "hypothesis": "top_left",
+      "lq": 1024,
+      "lk": 1024,
+      "row": 6,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.49658203125,
+       0.24658203125,
+       -0.1224365234375
+      ]
+     },
+     {
+      "hypothesis": "bottom_right",
+      "lq": 7,
+      "lk": 13,
+      "row": 0,
+      "why": "expected keys 0..6",
+      "observed": [
+       "vals",
+       -0.46142578125,
+       0.2130126953125,
+       -0.09832763671875
+      ]
+     }
+    ]
+   },
+   "seconds": 0.04,
+   "outcome": "abstain"
+  },
+  {
+   "name": "plain_flash_f16",
+   "status": "abstain",
+   "queries": 6,
+   "reason": "logits are neither linear nor tanh-capped in q.k",
+   "counterexample": {
+    "err_linear": 1163.3651131137158,
+    "err_softcap": 588.910341939161,
+    "points": 360
+   },
+   "seconds": 0.08,
+   "outcome": "abstain"
+  },
+  {
+   "name": "is_causal_flash_bf16",
+   "status": "abstain",
+   "queries": 1,
+   "reason": "target raised on a family input",
+   "counterexample": {
+    "probe": "mask_wide",
+    "error": "RuntimeError('No available kernel. Aborting execution.')"
+   },
+   "seconds": 0.0,
+   "outcome": "abstain"
+  },
+  {
+   "name": "is_causal_math_bf16",
+   "status": "abstain",
+   "queries": 1,
+   "reason": "value-head codes not reproduced (cross-head contamination or value precision loss)",
+   "counterexample": {
+    "probe": "mask",
+    "q_head": 0,
+    "row": 0,
+    "max_code_error": 0.003856981538496118
+   },
+   "seconds": 0.0,
+   "outcome": "abstain"
+  }
+ ]
+}

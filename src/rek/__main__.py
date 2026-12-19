@@ -38,6 +38,14 @@ def resolve_run(p: str) -> Path:
     return path
 
 
+def replay_exit_code(r: dict) -> int:
+    if r["verdict"] == "INTEGRITY_FAILED":
+        return C.EXIT_INTEGRITY
+    if r["verdict"] == "PARTIAL_MANIFEST_NOT_BUILT":
+        print("rek replay: PARTIAL, manifest not built yet; run report, then replay again for a complete verification", file=sys.stderr)
+    return 0 if r["ok"] else C.EXIT_VERIFY_FAILED
+
+
 def emit(obj: dict, code: int = 0) -> int:
     print(json.dumps(obj, sort_keys=True, default=str))
     return code
@@ -138,6 +146,20 @@ def summarize_dev_run(run: Path) -> dict:
     }}
 
 
+def v2_solve(a) -> int:
+    import shlex
+
+    from rek.v2.proto import ProtoError
+    from rek.v2.solve import solve_all
+
+    try:
+        summary = solve_all(shlex.split(a.worker_cmd), Path(a.out), [t for t in a.targets.split(",") if t] or None, cwd=a.worker_cwd)
+    except (ProtoError, OSError) as e:
+        return emit({"ok": False, "error": "oracle", "detail": str(e)[:200]}, C.EXIT_BACKEND_UNAVAILABLE)
+    summary.pop("per_target", None)
+    return emit({"ok": True, **summary, "out": str(a.out)})
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="rek", description="REK v1: reverse engineer row-wise kernels from behavior")
     ap.add_argument("--json", action="store_true", help="JSON output (always on)")
@@ -153,6 +175,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--policy", default="active")
     p.add_argument("--run", required=True)
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("attn-solve")
+    p.add_argument("--worker-cmd", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--cwd")
+    p.add_argument("--only", default="")
     p = sub.add_parser("freeze")
     p.add_argument("--protocol", default="protocols/v1")
     p.add_argument("--run", required=True)
@@ -166,11 +193,20 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--device", default="auto")
         if name == "report":
             p.add_argument("--suffix", default=None)
+            p.add_argument("--rebuild", action="store_true")
         if name == "replay":
             p.add_argument("--verify", action="store_true")
+            p.add_argument("--strict", action="store_true")
         if name == "discover":
             p.add_argument("--policy", default="active")
             p.add_argument("--seed", type=int, default=0)
+    p = sub.add_parser("audit")
+    p.add_argument("--run", required=True)
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("replay-failure")
+    p.add_argument("--run", required=True)
+    p.add_argument("--target")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("checks")
     p.add_argument("--run", required=True)
     p.add_argument("--groups", default=",".join(GROUP_SELECTION))
@@ -181,7 +217,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seed", type=int, default=83)
     p.add_argument("--dev-runs", default="")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("v2-solve")
+    p.add_argument("--worker-cmd", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--targets", default="")
+    p.add_argument("--worker-cwd", default=None)
     a = ap.parse_args(argv)
+    if a.cmd == "v2-solve":
+        return v2_solve(a)
+    if a.cmd == "attn-solve":
+        from rek.attn.wire import solve_all
+
+        summary = solve_all(a.worker_cmd, Path(a.out), a.cwd, [t for t in a.only.split(",") if t])
+        identified = sum(1 for r in summary if r["status"] == "identified")
+        return emit({"ok": True, "count": len(summary), "identified": identified, "abstained": len(summary) - identified,
+                     "queries": sum(r["queries_used"] for r in summary), "targets": summary})
 
     from rek.evaluation import pipeline as P
     from rek.evidence.store import atomic_write_json
@@ -202,8 +252,6 @@ def main(argv: list[str] | None = None) -> int:
             steps["evaluate"] = P.evaluate(run, device=a.device)
             if a.device != "cpu":
                 steps["bench"] = P.bench(run)
-            rv = P.replay(run)
-            P.save_replay(run, rv)
             steps["report"] = P.report(run)
             return emit({"ok": True, "run": P.rel(run), "steps": steps})
         if a.cmd == "freeze":
@@ -213,7 +261,11 @@ def main(argv: list[str] | None = None) -> int:
             return emit(r, 0 if r["ok"] else C.EXIT_BUDGET)
         if a.cmd == "seal":
             r = P.seal(resolve_run(a.run))
-            return emit(r, 0 if r["ok"] else C.EXIT_INTEGRITY)
+            if r["ok"]:
+                return emit(r, 0)
+            if "failure_class" in r:
+                return emit(r, C.EXIT_INTEGRITY if r["failure_class"] == "integrity_error" else C.EXIT_VERIFY_FAILED)
+            return emit(r, C.EXIT_INTEGRITY)
         if a.cmd == "evaluate":
             r = P.evaluate(resolve_run(a.run), device=a.device)
             code = 0 if r["ok"] else (C.EXIT_INTEGRITY if "integrity" in r else C.EXIT_VERIFY_FAILED)
@@ -225,14 +277,36 @@ def main(argv: list[str] | None = None) -> int:
             if a.suffix:
                 from rek.evidence.report import write_suffixed
                 run = resolve_run(a.run)
+                from rek.evidence import integrity as I
+                vb = I.verify_bundle(run)
+                if not vb["ok"]:
+                    raise C.IntegrityError("report refused, bundle fails verification: " + "; ".join(f"{f['code']}: {f['detail']}" for f in vb["failures"]))
                 P.verify_results(run)
                 return emit(write_suffixed(run, a.suffix))
-            return emit(P.report(resolve_run(a.run)))
+            return emit(P.report(resolve_run(a.run), rebuild=a.rebuild))
         if a.cmd == "replay":
             run = resolve_run(a.run)
-            r = P.replay(run)
+            r = P.replay(run, strict=a.strict)
             r["saved_to"] = P.rel(P.save_replay(run, r))
-            return emit(r, 0 if r["ok"] else C.EXIT_VERIFY_FAILED)
+            return emit(r, replay_exit_code(r))
+        if a.cmd == "audit":
+            from rek.evidence import integrity as I
+            run = resolve_run(a.run)
+            vb = I.verify_bundle(run)
+            audit = vb["manifest"]
+            fails = vb["failures"]
+            out = {"ok": not fails and audit["status"] == "verified", "run": P.rel(run), "manifest_status": audit["status"], "anchor_status": vb["anchors"]["status"], "missing": audit["missing"], "modified": audit["modified"], "extra": audit["extra"], "renamed": audit["renamed"], "failures": fails}
+            if fails:
+                return emit(out, C.EXIT_INTEGRITY)
+            return emit(out, 0 if out["ok"] else C.EXIT_VERIFY_FAILED)
+        if a.cmd == "replay-failure":
+            from rek.evidence.failure_replay import replay_failures
+            run = resolve_run(a.run)
+            r = replay_failures(run, PROJECT, P.private_dir_for(run), target=a.target)
+            if r["ok"]:
+                return emit(r, 0)
+            only_private = r["needs_private"] > 0 and all(c["status"] in ("reproduced", "needs_private") for c in r["cases"]) and all(x["verdict"] == "reproduced" or x["verdict"].startswith("not_replayable:") for x in r["failed_steps"])
+            return emit(r, C.EXIT_NEEDS_PRIVATE if only_private else C.EXIT_VERIFY_FAILED)
         if a.cmd == "checks":
             run = resolve_run(a.run)
             groups = [g for g in a.groups.split(",") if g]

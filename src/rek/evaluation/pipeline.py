@@ -6,6 +6,7 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -33,7 +34,29 @@ def rel(p: Path) -> str:
 
 
 def private_dir_for(run: Path) -> Path:
-    return PROJECT / "private" / run.name
+    from rek.evidence.integrity import chain_run_id
+
+    return PROJECT / "private" / (chain_run_id(run) or run.name)
+
+
+SUFFIXED = r"(REPORT\.[A-Za-z0-9_-]+\.md|summary\.[A-Za-z0-9_-]+\.json)"
+
+
+def suffixed_extras(vb: dict) -> list[str]:
+    import re
+
+    return [f["file"] for f in vb["failures"] if f["code"] == "MANIFEST_FILE_EXTRA" and re.fullmatch(SUFFIXED, f.get("file", ""))]
+
+
+def quarantine_suffixed_outputs(run: Path, names: list[str]) -> None:
+    dest = run / "replay"
+    if dest.is_symlink():
+        raise C.IntegrityError("BUNDLE_SYMLINK: replay/ is a symbolic link")
+    dest.mkdir(exist_ok=True)
+    for name in names:
+        path = run / name
+        if path.is_file() and not path.is_symlink() and path.parent == run:
+            path.replace(dest / ("quarantined-" + name))
 
 
 def custodian(*args: str, timeout: int = 1800) -> dict:
@@ -193,10 +216,14 @@ def discover(run: Path, policy: str = "active", seed: int = 0) -> dict:
             raise C.IntegrityError("challenge worker command is not the expected path-free form")
         worker = [PY if a == ".venv/bin/python" else a for a in ch["worker"]]
         counts: dict[str, int] = {}
+        recorded = {e["subject"] for e in st.events() if e["event_type"] == "decision"}
         with OracleClient(worker, cwd=str(PROJECT)) as client:
             for tid in ch["ids"]:
                 dpath = run / "decisions" / f"{tid}.json"
                 if dpath.exists():
+                    if tid not in recorded:
+                        st.event("decision", subject=tid, status=read_json(dpath)["status"], evidence_ids=[C.sha256_hex(dpath.read_bytes())], recovered=True)
+                        recorded.add(tid)
                     continue
                 st.event("discover_start", subject=tid)
                 t0 = time.monotonic()
@@ -260,6 +287,14 @@ def seal(run: Path) -> dict:
                 if render_triton is not None and ir["family"] in enabled:
                     art["gpu"] = st.put_artifact(render_triton(ir), "kernel_triton.py")
             artifacts[tid] = art
+        try:
+            replay = make_replay_vectors(run, artifacts)
+        except SealKernelError as e:
+            discard_replay_outputs(run)
+            detail = {"target": e.target, "failure_class": e.kind, "detail": e.detail[-300:], "artifact": artifacts[e.target]["cpu"]}
+            st.event("seal_failed", subject=e.target, status="failed", evidence_ids=[artifacts[e.target]["cpu"]], **detail)
+            st.set_state("INVALID", reason=f"kernel failed at seal: {e.kind}")
+            return {"ok": False, "run": rel(run), "failure": detail, "failure_class": e.kind}
         sealed = S.build_seal(run, ch["commitment"], investigator_hash(), artifacts)
         atomic_write_json(run / "commitments" / "seal.json", sealed)
         rc = custodian("receipt-seal", "--private", str(private_dir_for(run)), "--run", str(run))
@@ -267,13 +302,25 @@ def seal(run: Path) -> dict:
             st.set_state("INVALID", reason="custodian refused the seal receipt")
             st.event("seal_receipt", status="refused")
             return {"ok": False, "run": rel(run), "integrity": rc}
-        replay = make_replay_vectors(run, artifacts)
         st.event("seal", subject=sealed["digest"], evidence_ids=[sealed["digest"]], replay=replay)
         st.set_state("SEALED", seal_digest=sealed["digest"])
         return {"ok": True, "run": rel(run), "seal": sealed["digest"], "cpu_artifacts": sum(1 for a in artifacts.values() if a["cpu"]), "gpu_artifacts": sum(1 for a in artifacts.values() if a["gpu"])}
 
 
 REPLAY_SEED = 9001
+
+
+class SealKernelError(RuntimeError):
+    def __init__(self, target: str, kind: str, detail: str):
+        super().__init__(f"{target}: {kind}: {detail}")
+        self.target = target
+        self.kind = kind
+        self.detail = detail
+
+
+def discard_replay_outputs(run: Path) -> None:
+    for f in (run / "checks").glob("replay_*.npz"):
+        f.unlink()
 
 
 def replay_inputs() -> dict[str, np.ndarray]:
@@ -285,7 +332,7 @@ def replay_inputs() -> dict[str, np.ndarray]:
 
 
 def make_replay_vectors(run: Path, artifacts: dict) -> dict:
-    from rek.backends.cpu import run_cpu_module
+    from rek.backends.cpu import CpuBackendError, run_cpu_module
 
     inputs = replay_inputs()
     (run / "checks").mkdir(parents=True, exist_ok=True)
@@ -294,7 +341,10 @@ def make_replay_vectors(run: Path, artifacts: dict) -> dict:
     for tid, art in artifacts.items():
         if not art["cpu"]:
             continue
-        outs = run_cpu_module(str(S.artifact_path(run, art["cpu"])), inputs)
+        try:
+            outs = run_cpu_module(str(S.artifact_path(run, art["cpu"])), inputs)
+        except CpuBackendError as e:
+            raise SealKernelError(tid, e.kind, e.detail) from e
         np.savez(run / "checks" / f"replay_{tid}.npz", **outs)
         done += 1
     return {"targets": done, "seed": REPLAY_SEED}
@@ -502,20 +552,99 @@ def verify_results(run: Path) -> dict:
     return out
 
 
-def report(run: Path) -> dict:
+def report(run: Path, rebuild: bool = False) -> dict:
+    from rek.evidence import integrity as I
     from rek.evidence.report import build_summary, render_report
 
     run = Path(run)
+    vb = I.verify_bundle(run)
+    extras = suffixed_extras(vb)
+    others = [f for f in vb["failures"] if not (f["code"] == "MANIFEST_FILE_EXTRA" and f.get("file") in extras) and f["code"] != "ANCHOR_RESULTS_MISMATCH"]
+    if extras and not others:
+        quarantine_suffixed_outputs(run, extras)
+        vb = I.verify_bundle(run)
+    blocking = [f for f in vb["failures"] if f["code"] != "ANCHOR_RESULTS_MISMATCH"]
+    recovering = False
+    if vb["anchors"].get("pending_intent") and vb["chain"]["ok"] and blocking and all(f["code"] == "MANIFEST_MISSING" for f in blocking):
+        if I._read_events(run)[-1].get("event_type") == "report":
+            blocking = []
+            recovering = True
+    if blocking:
+        raise C.IntegrityError("report refused, bundle already fails verification: " + "; ".join(f"{f['code']}: {f['detail']}" for f in blocking))
+    if rebuild and vb["anchors"].get("pinned"):
+        raise C.IntegrityError("report --rebuild refused: this run's manifest root is pinned in anchors/pinned.json")
+    if recovering:
+        return recover_report(run, vb)
+    if vb["manifest_status"] == "verified" and not rebuild:
+        summary = read_json(run / "summary.json") if (run / "summary.json").exists() else {}
+        return {
+            "ok": True, "run": rel(run), "already_reported": True, "manifest_root": vb["manifest"]["root"],
+            "points": (summary.get("engineering") or {}).get("points"), "grade": summary.get("grade"),
+            "replay_embedded": bool(summary.get("replay")),
+            "note": "manifest already built and verified; use report --rebuild to regenerate summary and manifest",
+        }
+    rv = replay(run)
     with RunStore(run) as st:
         if st.state() in ("EVALUATING", "BENCHMARKING"):
             st.set_state("REPORTED")
         verify_results(run)
+        record = bind_replay(run, st, rv)
         summary = build_summary(run)
+        summary["replay_embedded"] = bool(summary.get("replay"))
         atomic_write_json(run / "summary.json", summary)
         (run / "REPORT.md").write_text(render_report(summary), encoding="utf-8")
-        st.event("report", subject="summary.json")
+        priv = private_dir_for(run)
+        rec = st.prepare_event("report", subject="summary.json", rebuild=bool(rebuild), replay_embedded=summary["replay_embedded"], replay_record=record)
+        if priv.is_dir():
+            plan = intended_manifest(run, rec)
+            with tempfile.TemporaryDirectory() as td:
+                plan_path = Path(td) / "plan.json"
+                plan_path.write_bytes(C.canonical_json(plan))
+                rc = custodian("receipt-report-intent", "--private", str(priv), "--run", str(run), "--plan", str(plan_path))
+            if rc.get("_exit") != 0 or not rc.get("ok"):
+                raise C.IntegrityError(f"report intent receipt refused by the custodian: {rc.get('error') or rc.get('problems')}")
+        st.append_event(rec)
         man = st.build_manifest()
-    return {"ok": True, "run": rel(run), "manifest_root": man["root"], "points": summary["engineering"]["points"], "grade": summary["grade"]}
+    if priv.is_dir():
+        rc = custodian("receipt-report", "--private", str(priv), "--run", str(run))
+        if rc.get("_exit") != 0 or not rc.get("ok"):
+            raise C.IntegrityError(f"report receipt refused by the custodian: {rc.get('error') or rc.get('problems')}")
+    return {"ok": True, "run": rel(run), "already_reported": False, "manifest_root": man["root"], "points": summary["engineering"]["points"], "grade": summary["grade"], "replay_embedded": summary["replay_embedded"], "anchored": priv.is_dir() or vb["anchors"].get("pinned", False)}
+
+
+def intended_manifest(run: Path, rec: dict) -> dict:
+    from rek.evidence.integrity import manifest_members, manifest_root
+
+    files = {}
+    for rel_name, path in manifest_members(run).items():
+        data = path.read_bytes()
+        if rel_name == "events.jsonl":
+            data += C.canonical_json(rec) + b"\n"
+        files[rel_name] = {"sha256": C.sha256_hex(data), "bytes": len(data)}
+    return {"run_id": run.name, "files": files, "manifest_root": manifest_root(run.name, files)}
+
+
+def recover_report(run: Path, vb: dict) -> dict:
+    from rek.evidence.integrity import manifest_members, manifest_root
+
+    plan = vb["anchors"].get("pending_plan")
+    files = {n: {"sha256": C.sha256_hex(p.read_bytes()), "bytes": p.stat().st_size} for n, p in manifest_members(run).items()}
+    if not plan or not plan.get("manifest_root") or manifest_root(run.name, files) != plan["manifest_root"]:
+        raise C.IntegrityError("ANCHOR_REPORT_MISMATCH: recovery would not reproduce the manifest recorded in the intent receipt; files changed after the interrupted report")
+    man = RunStore(run).build_manifest()
+    priv = private_dir_for(run)
+    rc = custodian("receipt-report", "--private", str(priv), "--run", str(run))
+    if rc.get("_exit") != 0 or not rc.get("ok"):
+        raise C.IntegrityError(f"report receipt refused by the custodian: {rc.get('error') or rc.get('problems')}")
+    summary = read_json(run / "summary.json")
+    return {"ok": True, "run": rel(run), "already_reported": False, "recovered": True, "manifest_root": man["root"], "points": (summary.get("engineering") or {}).get("points"), "grade": summary.get("grade"), "replay_embedded": bool(summary.get("replay")), "anchored": True}
+
+
+def bind_replay(run: Path, st: RunStore, result: dict) -> str:
+    result["saved_by"] = "report"
+    path = save_replay(run, result)
+    st.event("replay_recorded", subject=path.name, status="ok", evidence_ids=[C.sha256_hex(path.read_bytes())], verdict=result["verdict"])
+    return path.name
 
 
 def save_replay(run: Path, result: dict) -> Path:
@@ -524,39 +653,60 @@ def save_replay(run: Path, result: dict) -> Path:
     return path
 
 
-def latest_replay(run: Path) -> dict:
-    files = sorted((run / "replay").glob("verify-*.json"))
-    if files:
-        return read_json(files[-1])
-    legacy = run / "checks" / "replay_verify.json"
-    return read_json(legacy) if legacy.exists() else {}
-
-
-def replay(run: Path, verify: bool = True) -> dict:
+def replay(run: Path, verify: bool = True, strict: bool = False, private: Path | None = None) -> dict:
     from rek.backends.cpu import run_cpu_module
+    from rek.evidence import integrity as I
 
     run = Path(run)
-    st = RunStore(run, actor="replay")
     out: dict = {"run": rel(run)}
-    out["chain"] = st.verify_chain()
-    out["manifest"] = st.verify_manifest() if (run / "manifest.json").exists() else {"ok": None, "reason": "manifest not built yet; report builds it"}
-    out["seal"] = S.verify_seal(run) if (run / "commitments" / "seal.json").exists() else {"ok": False, "reason": "unsealed"}
+    vb = I.verify_bundle(run, private)
+    chain, manifest, seal = vb["chain"], vb["manifest"], vb["seal"]
+    out["chain"] = chain
+    out["manifest"] = manifest
+    out["seal"] = seal
+    out["anchors"] = vb["anchors"]
+    failures = list(vb["failures"])
     re_exec = []
-    if out["seal"].get("ok") and (run / "checks" / "replay_inputs.npz").exists():
+    if seal.get("ok") and seal.get("present", True):
         seal_rec = read_json(run / "commitments" / "seal.json")
-        with np.load(run / "checks" / "replay_inputs.npz") as z:
-            inputs = {k: z[k] for k in z.files}
-        for tid, art in sorted(seal_rec["artifacts"].items()):
-            if not art.get("cpu"):
-                continue
-            outs = run_cpu_module(str(S.artifact_path(run, art["cpu"])), inputs)
-            with np.load(run / "checks" / f"replay_{tid}.npz") as z:
-                same = all(np.array_equal(outs[k], z[k]) for k in inputs)
-            re_exec.append({"target": tid, "backend": "cpu", "status": "reproduced" if same else "mismatch"})
+        cpu_targets = sorted(t for t, a in seal_rec["artifacts"].items() if a.get("cpu"))
+        needed = [run / "checks" / "replay_inputs.npz"] + [run / "checks" / f"replay_{t}.npz" for t in cpu_targets]
+        absent = [f.name for f in needed if not f.is_file()] if cpu_targets else []
+        if absent:
+            failures.append(I.failure("REPLAY_VECTORS_MISSING", f"seal lists {len(cpu_targets)} CPU artifacts but replay vectors are absent: {', '.join(absent[:4])}"))
+        elif cpu_targets:
+            try:
+                with np.load(run / "checks" / "replay_inputs.npz") as z:
+                    inputs = {k: z[k] for k in z.files}
+                for tid in cpu_targets:
+                    outs = run_cpu_module(str(S.artifact_path(run, seal_rec["artifacts"][tid]["cpu"])), inputs)
+                    with np.load(run / "checks" / f"replay_{tid}.npz") as z:
+                        same = all(np.array_equal(outs[k], z[k]) for k in inputs)
+                    re_exec.append({"target": tid, "backend": "cpu", "status": "reproduced" if same else "mismatch"})
+            except (OSError, ValueError, KeyError, EOFError) as e:
+                failures.append(I.failure("REPLAY_EVIDENCE_UNREADABLE", f"stored replay inputs or outputs cannot be loaded: {type(e).__name__}"))
         for tid, art in sorted(seal_rec["artifacts"].items()):
             if art.get("gpu"):
                 re_exec.append({"target": tid, "backend": "gpu", "status": "integrity_verified_execution_unavailable", "reason": "GPU replay runs only via bench/validate commands with device access"})
+        if cpu_targets and not absent and not failures and sum(1 for r in re_exec if r["backend"] == "cpu") != len(cpu_targets):
+            failures.append(I.failure("REPLAY_VECTORS_MISSING", "fewer CPU re-executions than sealed CPU artifacts"))
     out["re_execution"] = re_exec
-    out["ok"] = bool(out["chain"].get("ok") and out["manifest"].get("ok") is not False and out["seal"].get("ok") and all(r["status"] != "mismatch" for r in re_exec))
+    mismatches = [r for r in re_exec if r["status"] == "mismatch"]
+    out["integrity_failures"] = failures
+    out["integrity_ok"] = not failures
+    out["manifest_status"] = manifest["status"]
+    out["complete"] = not failures and manifest["status"] == "verified"
+    if failures:
+        out["verdict"] = "INTEGRITY_FAILED"
+    elif mismatches:
+        out["verdict"] = "REEXECUTION_MISMATCH"
+    elif manifest["status"] == "not_built":
+        out["verdict"] = "PARTIAL_MANIFEST_NOT_BUILT"
+    else:
+        out["verdict"] = "VERIFIED"
+    if out["verdict"] == "VERIFIED" and vb["anchors"]["status"] == "unanchored":
+        out["verdict"] = "VERIFIED_UNANCHORED"
+    out["ok"] = out["verdict"] in ("VERIFIED", "VERIFIED_UNANCHORED", "PARTIAL_MANIFEST_NOT_BUILT") and not (strict and out["verdict"] != "VERIFIED")
+    out["strict"] = bool(strict)
     out["utc"] = utc_now()
     return out

@@ -126,6 +126,39 @@ def file_sha(path: Path):
     return sha256_hex(Path(path).read_bytes()) if Path(path).is_file() else None
 
 
+def _chain_position(run) -> dict:
+    path = Path(run) / "events.jsonl"
+    lines = [x for x in path.read_bytes().split(b"\n") if x.strip()] if path.is_file() else []
+    if not lines:
+        return {}
+    return {"events_count": len(lines), "events_head": loads_strict(lines[-1])["digest"]}
+
+
+def _manifest_root(run_id: str, files: dict) -> str:
+    from rek.contracts import framed_digest
+
+    return framed_digest("rek.manifest", [canonical_json({"run_id": run_id, "files": files})])
+
+
+def _intent_names(private) -> list:
+    d = Path(private) / RECEIPTS
+    return sorted(p.stem for p in d.glob("intent_*.json")) if d.is_dir() else []
+
+
+def receipt_report_intent(private, run, plan_path) -> dict:
+    run = Path(run)
+    seal = check_seal_receipt(private, run)
+    if not seal["ok"]:
+        return {"ok": False, "error": "seal_receipt_mismatch", "problems": seal["problems"]}
+    plan = loads_strict(Path(plan_path).read_bytes())
+    if _manifest_root(plan["run_id"], plan["files"]) != plan["manifest_root"]:
+        return {"ok": False, "error": "plan_root_mismatch"}
+    pos = _chain_position(run)
+    name = f"intent_{len(_intent_names(private)) + 1:04d}"
+    write_once(private, name, {**pos, "run_id": plan["run_id"], "manifest_root": plan["manifest_root"], "manifest_files": plan["files"]})
+    return {"ok": True, "receipt": name, **pos}
+
+
 def receipt_results(private, run) -> dict:
     run = Path(run)
     gpu_files = {}
@@ -133,7 +166,7 @@ def receipt_results(private, run) -> dict:
         agg = load_result_any(private, "gpu", p.stem)
         if agg is not None and run_copy_matches(p, agg):
             gpu_files[p.stem] = file_sha(p)
-    rec = {"targets_sha256": file_sha(run / "results" / "targets.json"), "gpu_results": gpu_files}
+    rec = {"targets_sha256": file_sha(run / "results" / "targets.json"), "gpu_results": gpu_files, **_chain_position(run)}
     replace_receipt(private, "results", rec)
     return rec
 
@@ -161,3 +194,103 @@ def verify_results(private, run) -> dict:
     if on_disk != rec["gpu_results"]:
         problems.append("gpu_results differ from receipt")
     return {"ok": not problems, "problems": problems}
+
+
+def _report_names(private) -> list:
+    d = Path(private) / RECEIPTS
+    return sorted(p.stem for p in d.glob("report_*.json")) if d.is_dir() else []
+
+
+def _events_head(run, count: int):
+    path = Path(run) / "events.jsonl"
+    if not path.is_file():
+        return None
+    lines = [x for x in path.read_bytes().split(b"\n") if x.strip()]
+    if len(lines) < count or count < 1:
+        return None
+    try:
+        return loads_strict(lines[count - 1]).get("digest")
+    except Exception:
+        return None
+
+
+def receipt_report(private, run) -> dict:
+    run = Path(run)
+    seal = check_seal_receipt(private, run)
+    if not seal["ok"]:
+        return {"ok": False, "error": "seal_receipt_mismatch", "problems": seal["problems"]}
+    raw = (run / "manifest.json").read_bytes()
+    man = loads_strict(raw)
+    lines = [x for x in (run / "events.jsonl").read_bytes().split(b"\n") if x.strip()]
+    rec = {
+        "manifest_root": man["root"],
+        "manifest_file_sha256": sha256_hex(raw),
+        "events_count": len(lines),
+        "events_head": loads_strict(lines[-1])["digest"],
+    }
+    intents = _intent_names(private)
+    if intents:
+        latest = read_receipt(private, intents[-1])
+        if latest.get("manifest_root") and latest["manifest_root"] != man["root"]:
+            return {"ok": False, "error": "manifest_differs_from_intent", "problems": [f"manifest root differs from {intents[-1]}"]}
+        rec["intent"] = intents[-1]
+    name = f"report_{len(_report_names(private)) + 1:04d}"
+    write_once(private, name, rec)
+    return {"ok": True, "receipt": name, **rec}
+
+
+def check_anchors(private, run) -> dict:
+    run = Path(run)
+    problems = []
+
+    def bad(code, detail):
+        problems.append({"code": code, "detail": detail})
+
+    seal_receipt = read_receipt(private, "seal")
+    seal_exists = (run / "commitments" / "seal.json").is_file()
+    if seal_receipt is None:
+        if seal_exists:
+            bad("ANCHOR_SEAL_MISMATCH", "seal.json exists but the custodian holds no seal receipt")
+    elif not seal_exists:
+        bad("ANCHOR_SEAL_MISMATCH", "seal.json is missing but the custodian holds a seal receipt")
+    else:
+        for p in check_seal_receipt(private, run)["problems"]:
+            bad("ANCHOR_SEAL_MISMATCH", p)
+    results_receipt = read_receipt(private, "results")
+    if results_receipt is not None:
+        for p in verify_results(private, run)["problems"]:
+            bad("ANCHOR_RESULTS_MISMATCH", p)
+    if results_receipt is not None and results_receipt.get("events_head"):
+        if _events_head(run, results_receipt["events_count"]) != results_receipt["events_head"]:
+            bad("ANCHOR_CHAIN_TRUNCATED", "event chain does not contain the head recorded in the results receipt (events were removed or rewritten)")
+    intents = _intent_names(private)
+    for name in intents:
+        rec = read_receipt(private, name)
+        if _events_head(run, rec["events_count"]) != rec["events_head"]:
+            bad("ANCHOR_REPORT_MISMATCH", f"event chain does not contain the head recorded in {name}")
+    names = _report_names(private)
+    for name in names:
+        rec = read_receipt(private, name)
+        if _events_head(run, rec["events_count"]) != rec["events_head"]:
+            bad("ANCHOR_REPORT_MISMATCH", f"event chain does not contain the head recorded in {name}")
+    used = set()
+    for name in names:
+        rr = read_receipt(private, name)
+        if rr.get("intent"):
+            used.add(rr["intent"])
+            ir = read_receipt(private, rr["intent"])
+            if ir.get("manifest_root") and ir["manifest_root"] != rr["manifest_root"]:
+                bad("ANCHOR_REPORT_MISMATCH", f"{name} manifest root differs from {rr['intent']}")
+    pending = intents[-1] if intents and intents[-1] not in used else None
+    pending_plan = None
+    if pending:
+        ir = read_receipt(private, pending)
+        pending_plan = {"intent": pending, "run_id": ir.get("run_id"), "manifest_root": ir.get("manifest_root"), "files": ir.get("manifest_files")}
+    if names:
+        rec = read_receipt(private, names[-1])
+        path = run / "manifest.json"
+        if not path.is_file():
+            bad("MANIFEST_MISSING", f"manifest.json is missing but the custodian holds {names[-1]}")
+        elif sha256_hex(path.read_bytes()) != rec["manifest_file_sha256"]:
+            bad("ANCHOR_REPORT_MISMATCH", f"manifest.json differs from {names[-1]}")
+    return {"ok": not problems, "problems": problems, "seal_receipt": seal_receipt is not None, "results_receipt": results_receipt is not None, "report_receipts": len(names), "pending_intent": pending is not None, "pending_plan": pending_plan}

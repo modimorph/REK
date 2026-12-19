@@ -1,0 +1,103 @@
+{
+ "cpu_layer_contract_worst_case": {
+  "bound_norm_cpu_depth_32": 0.023727618328305094,
+  "bound_norm_cpu_sequential_depth": 2.9451007476607094,
+  "kappa": 12952689.29604968,
+  "max_depth_certified": 1389,
+  "row": "|mean| = ABS_BOUND, var -> 0, eps = EPS_MIN, output y = 0",
+  "width": 4096
+ },
+ "layer": {
+  "comp_bound_violations": 0,
+  "comp_gpu_fail_rows": 0,
+  "cpu_bound_violations": 0,
+  "cpu_tolerance_fail_rows": 0,
+  "elements": 1894320,
+  "max_err_over_bound": {
+   "compensated": 0.22126420231297275,
+   "cpu": 0.993696822438662,
+   "naive": 0.49999867759410555
+  },
+  "naive_bound_violations": 0,
+  "naive_gpu_fail_rows": 953,
+  "naive_gpu_fail_rows_bound_predicted": 953,
+  "rows": 2520,
+  "worst_comp_norm_gpu": {
+   "bound_norm": 0.03281276848174055,
+   "center": 4055.0,
+   "eps": 0.001,
+   "kappa": 177.15113650976463,
+   "norm": 0.0007454642726508965,
+   "pattern": "uniform",
+   "rel": 0.01,
+   "width": 1000
+  },
+  "worst_cpu_norm_cpu": {
+   "bound_norm": 0.002878285426525836,
+   "center": 4055.0,
+   "eps": 1.13e-07,
+   "kappa": 1741.0503792677343,
+   "norm": 0.0027043218085018614,
+   "pattern": "uniform",
+   "rel": 0.001,
+   "width": 4096
+  },
+  "worst_naive_norm_gpu": {
+   "bound_norm": 35955.26931075195,
+   "center": 4055.0,
+   "eps": 1e-07,
+   "kappa": 12049816.79637649,
+   "norm": 6015.864311733604,
+   "pattern": "uniform",
+   "rel": 1e-07,
+   "width": 3
+  }
+ },
+ "model": {
+  "assumptions": [
+   "IEEE 754 round-to-nearest for every float32 operation, no FMA contraction, no flush-to-zero; Triton may fuse or reorder, which this model does not cover",
+   "tl.sum is modelled as a balanced tree of depth ceil(log2 BLOCK); any order with that depth satisfies the same bound",
+   "standard model fl(a op b) = (a op b)(1+t), |t| <= u (Higham 2002, ch. 2-4); the derivation is by hand, not machine-checked; the empirical check below counts violations"
+  ],
+  "cpu_layer_bound": "naive bound with u = 2^-53 and summation depth 4095 (sequential worst case, no pairwise assumption), plus the final float32 cast",
+  "float32_kernels": "numpy float32 simulation of the Triton bodies: tree reduction over next_power_of_2(width) with zero padding, IEEE round-to-nearest add, mul, div, sqrt; eps rounded to float32",
+  "layer_compensated_bound": "same division step with e_i = (dmc + u(|y_i| + dm1))*(1+u) + u|y_i|, dm1 = g(k+1)*kappa, dmc = g(k+3)*(kappa_c + dm1), kappa_c = mean|x-mean|/D <= 1: kappa enters only through u*g*kappa",
+  "layer_naive_bound": "D = sqrt(var+eps), kappa = mean|x|/D, nu = var/D^2, k = ceil(log2 width), g(j) = j*u/(1-j*u). Centered error e_i = g(k+1)*kappa*(1+u) + u|y_i| (units of D). Minkowski: d_hat/D in [L, U], U = (1+rho)*sqrt(1+g(k+8)), L = sqrt(max(0, sqrt(nu)-rho)^2 + 1-nu)*sqrt(1-g(k+8)), rho = max e_i. |err_i| <= (e_i/L + |y_i|*max(1/L-1, 1-1/U))*(1+u) + u|y_i|",
+  "reference": "exact integer sums of the float32 inputs, then mpmath at 60 digits for sqrt and division",
+  "rms_bound": "|err_i| <= |y_i|*(u+e_d)/(1-e_d)*(1+4u) + width*2^-149, e_d = (g(k+2)+2u)/2 + u; no row condition",
+  "u": 5.960464477539063e-08
+ },
+ "rms": {
+  "bound_violations": 0,
+  "elements": 1894320,
+  "gpu_fail_rows": 0,
+  "max_bound_norm_gpu": 0.0027117891614448337,
+  "max_err_over_bound": 0.437178660696419,
+  "max_norm_gpu": 0.0007588724653802522,
+  "rows": 2520
+ },
+ "schema": "rek.verify.normbound/1",
+ "tools": {
+  "mpmath": "1.3.0",
+  "numpy": "2.4.6",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "python": "3.11.12"
+ },
+ "v1_failure_replay": {
+  "compensated_fail_rows": 0,
+  "compensated_max_bound_norm_gpu": 0.01893409340816329,
+  "compensated_worst_norm_gpu": 0.0006867225698738902,
+  "eps": 1.13e-07,
+  "generator": "near_const probe recipe: sign*(1+U(-1,1)*10^U(-4,-2))",
+  "naive_fail_rows": 1466,
+  "naive_fail_rows_bound_predicted": 1466,
+  "naive_worst_norm_gpu": 17.044335364967857,
+  "naive_worst_row": {
+   "bound_norm": 40.43485983484687,
+   "kappa": 2906.6053333930868,
+   "std": 7.336531857579588e-05
+  },
+  "rows": 3000,
+  "width": 16
+ }
+}

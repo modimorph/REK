@@ -1,0 +1,21 @@
+{
+ "digest": "9dcc61be6c7daa91b16ebf35b1ea7c693939ec66d98469ab9367d2ca1e8baf2d",
+ "files": {
+  "codecommit.py": "d75a9b99146802e67446b877f2bdf159c593a2641259718a94ffcdc96b73eda5",
+  "holdout.py": "1afd03e756421f8aa77788a28fc7fe5fa976a7bba7d273cb0b37d342e619f13f",
+  "judge.py": "3c38f65275cb2653fd144541afd17f4db4fe8b44265a62063f55bab35fc294bd",
+  "judge_child.py": "c66d80807c0c87dcd22e985c35baa517943461785a06dbe97be88181c6f32877",
+  "oracle_worker.py": "6fb29e523c5b4d26b98296f8392a7da11a0271d79905ce6367cf4c4ebcb96eb2",
+  "publish.py": "b2682be558c92cb162c19c9e51f61a87e25d54670c33067dc055718327136f1f",
+  "semantics.py": "be189dcb05163881697c370e142d9cbb433bf8ec6f0edde169744822b6aaeaf6",
+  "store.py": "f6532b007c166992f3227b4a3847e79da4a49b816bc48217f3a7c31ba1ce1580",
+  "verify.py": "1e7227c9ffe3d19361f51c4e1e24491a09880f013caaebb91b5ede6576277c16",
+  "wire.py": "e47974d655cad48737f42f4c7baf386f452cd1d0db62f2af964b5e8c26b002b6"
+ },
+ "root_path_sha256": "920c104825cade7cea0acdf960fc6d00d172708f43d934e8408856aa2691e880",
+ "schema": "rek.v2.code_commitment/1",
+ "tolerance": {
+  "atol": 2e-05,
+  "rtol": 0.0002
+ }
+}

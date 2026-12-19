@@ -40,8 +40,8 @@ def build_summary(run: Path) -> dict:
     verify = _j(run / "checks" / "commitments_verify.json", {}) or {}
     timing = _j(run / "results" / "timing_summary.json")
     gpu_judged = _j(run / "checks" / "gpu_judged.json", {}) or {}
-    from rek.evaluation.pipeline import latest_replay
-    replay = latest_replay(run)
+    from rek.evidence.integrity import bound_replay
+    replay = bound_replay(run)
     ablation = _j(run / "checks" / "ablation.json")
     events = st.events()
     integrity_ok = bool(verify.get("ok")) if verify else None
@@ -192,8 +192,9 @@ def write_suffixed(run: Path, suffix: str) -> dict:
     if not suffix or not suffix.replace("-", "").replace("_", "").isalnum():
         raise ValueError(f"bad suffix: {suffix!r}")
     summary = build_summary(run)
-    sp = run / f"summary.{suffix}.json"
-    rp = run / f"REPORT.{suffix}.md"
+    sp = run / "replay" / f"summary.{suffix}.json"
+    rp = run / "replay" / f"REPORT.{suffix}.md"
+    sp.parent.mkdir(exist_ok=True)
     sp.write_text(json.dumps(summary, indent=1, sort_keys=True, default=str) + "\n", encoding="utf-8")
     rp.write_text(render_report(summary), encoding="utf-8")
     return {"ok": True, "summary": sp.name, "report": rp.name, "recovery": summary["research"]["recovery"], "rejection": summary["research"]["rejection"], "gpu_coverage": summary["research"]["gpu_coverage"]}

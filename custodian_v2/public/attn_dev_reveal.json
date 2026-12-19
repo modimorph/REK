@@ -1,0 +1,124 @@
+{
+ "batch": "attn_dev",
+ "schema": "rek.v2.attn_dev_reveal/1",
+ "targets": [
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "q",
+     "k",
+     "v"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {
+    "align": "bottom_right",
+    "grouping": "blocked",
+    "mask": "window",
+    "masked": "nan",
+    "scale": "rsqrt_d",
+    "softcap": null,
+    "window": 4
+   },
+   "target_id": "a0780ae941cd2"
+  },
+  {
+   "behaviour": "length_scale",
+   "class": "negative",
+   "contract": {
+    "inputs": [
+     "q",
+     "k",
+     "v"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {
+    "align": "top_left",
+    "grouping": "blocked",
+    "mask": "causal",
+    "masked": "nan",
+    "scale": "rsqrt_d",
+    "softcap": null,
+    "window": null
+   },
+   "target_id": "a24d5df4ccc1a"
+  },
+  {
+   "behaviour": "stateful_temperature",
+   "class": "negative",
+   "contract": {
+    "inputs": [
+     "q",
+     "k",
+     "v"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {
+    "align": "top_left",
+    "drift": 0.010168,
+    "grouping": "blocked",
+    "mask": "none",
+    "masked": "nan",
+    "scale": "rsqrt_d",
+    "softcap": null,
+    "window": null
+   },
+   "target_id": "a52b7399cf14f"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "q",
+     "k",
+     "v"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {
+    "align": "top_left",
+    "grouping": "interleaved",
+    "mask": "causal",
+    "masked": "zero",
+    "scale": "rsqrt_d",
+    "softcap": 24.906973,
+    "window": null
+   },
+   "target_id": "aa830477e1718"
+  },
+  {
+   "class": "supported",
+   "contract": {
+    "inputs": [
+     "q",
+     "k",
+     "v"
+    ],
+    "outputs": [
+     "out"
+    ]
+   },
+   "params": {
+    "align": "top_left",
+    "grouping": "blocked",
+    "mask": "none",
+    "masked": "nan",
+    "scale": "rsqrt_d",
+    "softcap": null,
+    "window": null
+   },
+   "target_id": "adc9d60977487"
+  }
+ ]
+}

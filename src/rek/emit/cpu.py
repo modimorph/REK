@@ -14,7 +14,7 @@ MAX_ROWS = {max_rows}
 MAX_WIDTH = {max_width}
 SQRT1_2 = 1.0 / math.sqrt(2.0)
 SQRT_2_OVER_PI = math.sqrt(2.0 / math.pi)
-_ERF = np.frompyfunc(math.erf, 1, 1)
+_ERFC = np.frompyfunc(math.erfc, 1, 1)
 
 
 def _guard(x):
@@ -68,12 +68,16 @@ _BODIES = {
         "    out = np.where(x64 >= 0.0, x64 / (1.0 + ex), x64 * ex / (1.0 + ex))"
     ),
     "gelu_exact": (
-        "    erf = _ERF(x64 * SQRT1_2).astype(np.float64)\n"
-        "    out = 0.5 * x64 * (1.0 + erf)"
+        "    erfc = _ERFC(-x64 * SQRT1_2).astype(np.float64)\n"
+        "    with np.errstate(invalid=\"ignore\"):\n"
+        "        out = np.where(np.isinf(x64), np.where(x64 > 0.0, x64, -0.0), 0.5 * x64 * erfc)"
     ),
     "gelu_tanh": (
         "    inner = SQRT_2_OVER_PI * (x64 + 0.044715 * x64 * x64 * x64)\n"
-        "    out = 0.5 * x64 * (1.0 + np.tanh(inner))"
+        "    ex = np.exp(-np.abs(2.0 * inner))\n"
+        "    sig = np.where(inner >= 0.0, 1.0 / (1.0 + ex), ex / (1.0 + ex))\n"
+        "    with np.errstate(invalid=\"ignore\"):\n"
+        "        out = np.where(np.isinf(x64), np.where(x64 > 0.0, x64, -0.0), x64 * sig)"
     ),
 }
 

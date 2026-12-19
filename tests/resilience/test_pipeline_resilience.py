@@ -80,3 +80,26 @@ def test_discover_killed_after_first_decision_resumes_exactly_once(rid):
         reported = decisions[tid]["budget_used"]["queries"]
         assert counters[tid]["attempts"] == reported, (tid, counters[tid], reported)
         assert counters[tid]["elements"] == decisions[tid]["budget_used"]["elements"]
+
+
+def test_discover_records_decision_written_but_not_logged_before_kill(rid):
+    run = H.staged_run(rid, CASES, upto="freeze")
+    ids = H.read(run / "challenge.json")["ids"]
+    code, out = H.rek("discover", "--run", f"runs/{rid}")
+    assert code == 0 and out["ok"], out
+    events_path = run / "events.jsonl"
+    lines = events_path.read_text().splitlines()
+    assert json.loads(lines[-1])["event_type"] == "decision"
+    lost = json.loads(lines[-1])["subject"]
+    events_path.write_text("\n".join(lines[:-1]) + "\n")
+
+    code, out = H.rek("discover", "--run", f"runs/{rid}")
+    assert code == 0 and out["ok"], out
+
+    decide_events = [e for e in H.events(run) if e["event_type"] == "decision"]
+    per_target = {}
+    for e in decide_events:
+        per_target[e["subject"]] = per_target.get(e["subject"], 0) + 1
+    assert per_target == {t: 1 for t in ids}
+    recovered = [e for e in decide_events if e["subject"] == lost]
+    assert recovered[0]["extra"]["recovered"] is True

@@ -1,0 +1,32 @@
+[
+ {
+  "test": "test_triton_source_parses",
+  "case": 0,
+  "result": "pass"
+ },
+ {
+  "test": "test_triton_source_parses",
+  "case": 1,
+  "result": "pass"
+ },
+ {
+  "test": "test_triton_source_parses",
+  "case": 2,
+  "result": "pass"
+ },
+ {
+  "test": "test_triton_kernel_matches_reference",
+  "case": 0,
+  "result": "pass"
+ },
+ {
+  "test": "test_triton_kernel_matches_reference",
+  "case": 1,
+  "result": "pass"
+ },
+ {
+  "test": "test_triton_kernel_matches_reference",
+  "case": 2,
+  "result": "pass"
+ }
+]

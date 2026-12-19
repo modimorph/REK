@@ -1,0 +1,9 @@
+{
+ "final-20261215T214629Z": {
+  "events_count": 55,
+  "events_head": "59ae0b5d1a1fd1466c7465b4d898f3cd1585e58cfcedbbb68f1ae5ae5f41aeb3",
+  "manifest_files": 197,
+  "manifest_root": "7226e2fcf68beaeefc74f58f4de19cf9d518b45de702d9d12083b9dbc1772e43",
+  "note": "v1 final bundle, issued before report receipts existed; values computed from the untouched sealed copy"
+ }
+}
