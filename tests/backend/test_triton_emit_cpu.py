@@ -147,3 +147,24 @@ def test_runner_bench_reference_matches_fixture(family):
     a = gpu_runner.reference64(family, eps, x)
     b = reference(family, eps, x)
     np.testing.assert_allclose(a, b, rtol=1e-6, atol=1e-7)
+
+
+@pytest.mark.parametrize("family", ("silu", "gelu_exact", "gelu_tanh"))
+def test_elementwise_emits_flat_tiled_grid(family):
+    src = render_triton(ir_for(family)).decode("utf-8")
+    assert "offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)" in src
+    assert "n_elements" in src and "stride_row" not in src and "tl.int64" not in src
+    assert "[(triton.cdiv(n, 512),)]" in src and "num_warps=8" in src
+    assert f"rek_{family}_kernel[" in src
+    assert 'torch.full((rows, width), float("nan")' in src
+    config = None
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "CONFIG":
+            config = ast.literal_eval(node.value)
+    assert config["grid"] == "flat_tiles" and config["output_prefill"] == "nan"
+
+
+@pytest.mark.parametrize("family", ("rms", "l2", "layer", "rms_out", "softmax"))
+def test_row_reduction_keeps_one_program_per_row(family):
+    src = render_triton(ir_for(family)).decode("utf-8")
+    assert "[(rows,)]" in src and "stride_row" in src and "cdiv" not in src

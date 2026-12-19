@@ -219,6 +219,18 @@ def cmd_verify_results(a) -> dict:
     return {"ok": r["ok"], "problems": r["problems"]}
 
 
+def cmd_receipt_report(a) -> dict:
+    return ledger.receipt_report(a.private, Path(a.run))
+
+
+def cmd_receipt_report_intent(a) -> dict:
+    return ledger.receipt_report_intent(a.private, Path(a.run), a.plan)
+
+
+def cmd_anchors(a) -> dict:
+    return ledger.check_anchors(a.private, Path(a.run))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="custodian")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -228,16 +240,18 @@ def main(argv=None) -> int:
     p.add_argument("--public", required=True)
     p.add_argument("--cases")
     p.add_argument("--seed", type=int, default=0)
-    for name in ("verify", "receipt-seal", "evaluation-start", "verify-results", "judge-cpu", "judge-gpu", "score", "export-gpu"):
+    for name in ("verify", "receipt-seal", "evaluation-start", "verify-results", "receipt-report", "receipt-report-intent", "anchors", "judge-cpu", "judge-gpu", "score", "export-gpu"):
         p = sub.add_parser(name)
         p.add_argument("--private", required=True)
         p.add_argument("--run", required=True)
         if name == "export-gpu":
             p.add_argument("--targets", required=True)
+        if name == "receipt-report-intent":
+            p.add_argument("--plan", required=True)
         if name == "evaluation-start":
             p.add_argument("--resuming", action="store_true")
     a = ap.parse_args(argv)
-    fn = {"create": cmd_create, "verify": cmd_verify, "receipt-seal": cmd_receipt_seal, "evaluation-start": cmd_evaluation_start, "verify-results": cmd_verify_results, "judge-cpu": cmd_judge_cpu, "judge-gpu": cmd_judge_gpu, "score": cmd_score, "export-gpu": cmd_export_gpu}[a.cmd]
+    fn = {"create": cmd_create, "verify": cmd_verify, "receipt-seal": cmd_receipt_seal, "evaluation-start": cmd_evaluation_start, "verify-results": cmd_verify_results, "receipt-report": cmd_receipt_report, "receipt-report-intent": cmd_receipt_report_intent, "anchors": cmd_anchors, "judge-cpu": cmd_judge_cpu, "judge-gpu": cmd_judge_gpu, "score": cmd_score, "export-gpu": cmd_export_gpu}[a.cmd]
     try:
         out = fn(a)
     except Exception as e:

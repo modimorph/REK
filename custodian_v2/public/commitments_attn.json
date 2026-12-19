@@ -1,0 +1,8 @@
+{
+ "amendment2_sha256": "afeab6812eb13398734e093cd9e2c8d52d43bbea1f16fcea475b8b105b110eac",
+ "batches": {
+  "C": "e712f1a840f76eefe584ea04cb87a2857cedb5c1730f666842f2cb6b4f54c9ad",
+  "attn_dev": "448f12f47e40f6035330fbe2453b707ca19d00f4decd188469a0ae5ddc946c21"
+ },
+ "schema": "rek.v2.commitments_attn/1"
+}

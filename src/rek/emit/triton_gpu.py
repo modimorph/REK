@@ -9,6 +9,9 @@ from rek.contracts import FAMILIES, MAX_ROWS, MAX_WIDTH, NORM_FAMILIES, Contract
 EMITTER_VERSION = "rek.triton/1"
 TRITON_FAMILIES = ("rms", "l2", "layer", "rms_out", "softmax", "silu", "gelu_exact", "gelu_tanh")
 WARPS_RULE = ((2048, 8), (512, 4), (1, 2))
+ELEMENTWISE_FAMILIES = ("silu", "gelu_exact", "gelu_tanh")
+FLAT_BLOCK = 512
+FLAT_WARPS = 8
 
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 _FLOAT_RE = re.compile(r"^[0-9]+(\.[0-9]+)?(e[+-]?[0-9]+)?$")
@@ -46,6 +49,16 @@ _LOAD_NEG_INF = '''    row = tl.program_id(0)
     x = tl.load(x_ptr + base + cols, mask=mask, other=-float("inf"))
 '''
 
+_LOAD_FLAT = '''    offs = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    mask = offs < n_elements
+    x = tl.load(x_ptr + offs, mask=mask, other=0.0)
+'''
+
+_STORE_FLAT = '''    tl.store(y_ptr + offs, y, mask=mask)
+
+
+'''
+
 _STORE = '''    tl.store(y_ptr + base + cols, y, mask=mask)
 
 
@@ -78,19 +91,47 @@ _BODIES = {
     total = tl.sum(shifted, axis=0)
     y = shifted / total
 '''),
-    "silu": (_LOAD_ZERO, '''    z = tl.exp(-tl.abs(x))
+    "silu": (_LOAD_FLAT, '''    z = tl.exp(-tl.abs(x))
     sig = tl.where(x >= 0.0, 1.0 / (1.0 + z), z / (1.0 + z))
     y = x * sig
 '''),
-    "gelu_exact": (_LOAD_ZERO, '''    y = 0.5 * x * (1.0 + libdevice.erf(x / 1.4142135623730951))
+    "gelu_exact": (_LOAD_FLAT, '''    y = 0.5 * x * libdevice.erfc(-x * 0.7071067811865476)
+    y = tl.where(x == float("-inf"), -tl.zeros_like(y), y)
 '''),
-    "gelu_tanh": (_LOAD_ZERO, '''    inner = 0.7978845608028654 * (x + 0.044715 * x * x * x)
-    y = 0.5 * x * (1.0 + libdevice.tanh(inner))
+    "gelu_tanh": (_LOAD_FLAT, '''    inner = 0.7978845608028654 * (x + 0.044715 * x * x * x)
+    z = tl.exp(-tl.abs(2.0 * inner))
+    sig = tl.where(inner >= 0.0, 1.0 / (1.0 + z), z / (1.0 + z))
+    y = x * sig
+    y = tl.where(x == float("-inf"), -tl.zeros_like(y), y)
 '''),
 }
 
 _SIGNATURE = '''@triton.jit
 def {kernel}(x_ptr, y_ptr, n_cols, stride_row, BLOCK: tl.constexpr):
+'''
+
+_SIGNATURE_FLAT = '''@triton.jit
+def {kernel}(x_ptr, y_ptr, n_elements, BLOCK: tl.constexpr):
+'''
+
+_WRAPPER_FLAT = '''def run(x):
+    if not isinstance(x, torch.Tensor):
+        raise UnsupportedInput("input must be a torch tensor")
+    if x.device.type != "cuda":
+        raise UnsupportedInput("input must be on a CUDA device")
+    if x.dtype != torch.float32:
+        raise UnsupportedInput("input must be float32")
+    if x.dim() != 2:
+        raise UnsupportedInput("input must be 2-D")
+    if not x.is_contiguous():
+        raise UnsupportedInput("input must be C-contiguous")
+    rows, width = int(x.shape[0]), int(x.shape[1])
+    if rows < 1 or rows > MAX_ROWS or width < 1 or width > MAX_WIDTH:
+        raise UnsupportedInput("shape outside the supported envelope")
+    n = rows * width
+    y = torch.full((rows, width), float("nan"), dtype=torch.float32, device=x.device)
+    {kernel}[(triton.cdiv(n, {block}),)](x, y, n, BLOCK={block}, num_warps={warps})
+    return y
 '''
 
 _WRAPPER = '''def _num_warps(block):
@@ -140,6 +181,22 @@ def epsilon_literal(eps: object) -> str:
 def _config_literal(family: str, eps_lit: str | None, digest: str) -> str:
     if family not in FAMILIES or not _HEX_RE.match(digest):
         raise ContractError("invalid config value")
+    if family in ELEMENTWISE_FAMILIES:
+        eps_flat = eps_lit if eps_lit is not None else "None"
+        return (
+            "{"
+            f'"emitter": "{EMITTER_VERSION}", '
+            f'"family": "{family}", '
+            f'"epsilon": {eps_flat}, '
+            f'"ir_digest": "{digest}", '
+            f'"max_width": {MAX_WIDTH}, '
+            f'"block_rule": "fixed {FLAT_BLOCK}", '
+            f'"warps_rule": "fixed {FLAT_WARPS}", '
+            '"accumulator": "float32", '
+            '"grid": "flat_tiles", '
+            '"output_prefill": "nan"'
+            "}"
+        )
     warps = "(" + ", ".join(f"({t}, {w})" for t, w in WARPS_RULE) + ")"
     eps_part = eps_lit if eps_lit is not None else "None"
     return (
@@ -168,6 +225,22 @@ def render_triton(ir: dict) -> bytes:
     digest = ir_digest(ir)
     load, body = _BODIES[family]
     warps = "(" + ", ".join(f"({t}, {w})" for t, w in WARPS_RULE) + ")"
+    if family in ELEMENTWISE_FAMILIES:
+        return "".join([
+            _HEADER.format(
+                emitter=EMITTER_VERSION,
+                family=family,
+                kernel=kernel,
+                max_width=MAX_WIDTH,
+                max_rows=MAX_ROWS,
+                config=_config_literal(family, eps_lit, digest),
+            ).replace("one program per row", "flat tiles"),
+            _SIGNATURE_FLAT.format(kernel=kernel),
+            load,
+            body,
+            _STORE_FLAT,
+            _WRAPPER_FLAT.format(kernel=kernel, block=FLAT_BLOCK, warps=FLAT_WARPS),
+        ]).encode("utf-8")
     parts = [
         _HEADER.format(
             emitter=EMITTER_VERSION,

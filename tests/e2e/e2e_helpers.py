@@ -63,6 +63,8 @@ def staged_run(rid: str, cases: list, upto: str = "seal", seed: int = 1):
     if upto == "seal":
         return run
     P.evaluate(run, device="cpu")
+    if upto == "evaluated":
+        return run
     P.report(run)
     return run
 

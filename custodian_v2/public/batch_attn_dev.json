@@ -1,0 +1,16 @@
+{
+ "batch": "attn_dev",
+ "commitment": "448f12f47e40f6035330fbe2453b707ca19d00f4decd188469a0ae5ddc946c21",
+ "count": 5,
+ "prediction_schema": "rek.pred/2",
+ "rev": "rek.proto/2",
+ "schema": "rek.v2.public_batch/1",
+ "targets": [
+  "a0780ae941cd2",
+  "a24d5df4ccc1a",
+  "a52b7399cf14f",
+  "aa830477e1718",
+  "adc9d60977487"
+ ],
+ "worker": "python3 -I custodian_v2/oracle_worker.py --batch attn_dev"
+}

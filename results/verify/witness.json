@@ -1,0 +1,64 @@
+{
+ "gelu_erf_vs_erfc": {
+  "emitted_output": "-1.3234889011987538e-23",
+  "emitted_source_sha256": "05c629a7cf66d407f0a785da810d121ffd5bc72097da3208e1efd34263d41cb9",
+  "erfc_output": "-1.3234889011987538e-23",
+  "mpmath_120_digits": "-1.3234888975954757e-23",
+  "pair": {
+   "erfc": "0.5*x*erfc(-x/sqrt2) in float64, cast to float32",
+   "v1_emitted_until_T10b": "0.5*x*(1+erf(x/sqrt2)) in float64, cast to float32"
+  },
+  "real_arithmetic": "equal for every real x, since 1+erf(z) = erfc(-z)",
+  "v1_cancelling_output": "-0.0",
+  "x": "-10.173574447631836",
+  "x_bits": "0xc122c6f6"
+ },
+ "rsqrt_vs_div": {
+  "differing_inputs": 1240978496,
+  "domain": "float32_all",
+  "domain_size": 4294967296,
+  "elapsed_s": 65.65,
+  "eps": 1e-05,
+  "float32_model": "width-1 row, every op IEEE binary32 round-to-nearest-even (numpy float32 on this CPU), eps rounded to float32, no FMA",
+  "fraction": 0.2889378219842911,
+  "max_gap_ulps": 1,
+  "max_gap_witness": {
+   "div": "3.9880954294684294e-41",
+   "div_bits": "0x00006f2c",
+   "float64_value": "3.9881653964411297e-41",
+   "rsqrt": "3.988235559314862e-41",
+   "rsqrt_bits": "0x00006f2d",
+   "x": "1.2611686178923354e-43",
+   "x_bits": "0x0000005a"
+  },
+  "pair": {
+   "div": "x / sqrt(mean(x*x) + eps)",
+   "rsqrt": "x * (1 / sqrt(mean(x*x) + eps))"
+  },
+  "real_arithmetic": "equal for every real x, since mean(x*x)+eps > 0",
+  "witness": {
+   "div": "3.9880954294684294e-41",
+   "div_bits": "0x00006f2c",
+   "float64_value": "3.9881653964411297e-41",
+   "rsqrt": "3.988235559314862e-41",
+   "rsqrt_bits": "0x00006f2d",
+   "x": "1.2611686178923354e-43",
+   "x_bits": "0x0000005a"
+  },
+  "witness_in_1_2": {
+   "div": "0.9999949932098389",
+   "div_bits": "0x3f7fffac",
+   "float64_value": "0.9999950017144537",
+   "rsqrt": "0.9999950528144836",
+   "rsqrt_bits": "0x3f7fffad",
+   "x": "1.000167727470398",
+   "x_bits": "0x3f80057f"
+  }
+ },
+ "schema": "rek.verify.witness/1",
+ "tools": {
+  "numpy": "2.4.6",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "python": "3.11.12"
+ }
+}

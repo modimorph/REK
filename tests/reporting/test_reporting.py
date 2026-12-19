@@ -118,5 +118,5 @@ def test_suffix_leaves_originals_byte_identical(tmp_path):
     out = write_suffixed(run, "v2")
     after = {n: hashlib.sha256((run / n).read_bytes()).hexdigest() for n in names}
     assert before == after
-    assert json.loads((run / "summary.v2.json").read_text())["research"]["recovery"]["denominator"] == 20
-    assert (run / "REPORT.v2.md").exists() and out["ok"]
+    assert json.loads((run / "replay" / "summary.v2.json").read_text())["research"]["recovery"]["denominator"] == 20
+    assert (run / "replay" / "REPORT.v2.md").exists() and out["ok"]

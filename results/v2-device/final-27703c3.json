@@ -1,0 +1,55 @@
+{
+ "commit": "27703c39e22b632074f963ba824cdec9af7d8123",
+ "branch": "v2-expansion",
+ "device": {
+  "torch": "2.14.1+cu132",
+  "device": "NVIDIA GeForce RTX 4090"
+ },
+ "stack": "torch 2.14.1+cu132, triton 3.8.0 (WSL2)",
+ "groups": {
+  "v1_backend_device": {
+   "passed": 22,
+   "failed": 0,
+   "file": "tests/backend/test_triton_device.py",
+   "earlier": "22-25"
+  },
+  "v2_emit_triton2_device": {
+   "passed": 8,
+   "failed": 0,
+   "kernels": 8
+  },
+  "v2_matrix_560": {
+   "passed": 560,
+   "total": 560,
+   "failed": 0,
+   "max_abs_error": 1.9073486328125e-06,
+   "max_norm_error": 0.011935303537048182,
+   "earlier": "T4e 560/560",
+   "note": "matrix script reconstructed (not in repo); same shapes and kind counts as t4e-4a62343.json"
+  },
+  "attn_triton_device": {
+   "passed": 3,
+   "failed": 0,
+   "earlier": "T8b 3/3",
+   "tests_attn_total_passed_on_gpu_host": 87,
+   "failed_total": 0
+  },
+  "elementwise_flat_device": {
+   "passed": 3,
+   "failed": 0,
+   "families": [
+    "silu",
+    "gelu_exact",
+    "gelu_tanh"
+   ],
+   "earlier": "T9/T10b 48 cases per family"
+  },
+  "gelu_tail_witnesses": {
+   "passed": 2,
+   "failed": 0
+  }
+ },
+ "backend_device_total_passed": 27,
+ "backend_device_total_failed": 0,
+ "max_errors_note": "backend flat and tail tests assert at GPU tolerance and do not print max error"
+}

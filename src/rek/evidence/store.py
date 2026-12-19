@@ -147,6 +147,14 @@ class RunStore:
         return read_jsonl(self.p("events.jsonl"), repair=repair)
 
     def event(self, event_type: str, subject: str = "", status: str = "ok", evidence_ids: list[str] | None = None, **extra: Any) -> dict:
+        rec = self.prepare_event(event_type, subject, status, evidence_ids, **extra)
+        self.append_event(rec)
+        return rec
+
+    def append_event(self, rec: dict) -> None:
+        append_jsonl(self.p("events.jsonl"), rec)
+
+    def prepare_event(self, event_type: str, subject: str = "", status: str = "ok", evidence_ids: list[str] | None = None, **extra: Any) -> dict:
         prev = self.events()
         seq = prev[-1]["seq"] + 1 if prev else 0
         prev_digest = prev[-1]["digest"] if prev else ""
@@ -166,21 +174,17 @@ class RunStore:
         if extra:
             rec["extra"] = extra
         rec["digest"] = record_digest("rek.event", rec)
-        append_jsonl(self.p("events.jsonl"), rec)
         return rec
 
     def verify_chain(self) -> dict:
-        evs = self.events()
-        prev = ""
-        for i, e in enumerate(evs):
-            if e.get("seq") != i:
-                return {"ok": False, "reason": f"sequence gap at {i}"}
-            if e.get("prev_digest") != prev:
-                return {"ok": False, "reason": f"broken chain at seq {i}"}
-            if record_digest("rek.event", e) != e.get("digest"):
-                return {"ok": False, "reason": f"event digest mismatch at seq {i}"}
-            prev = e["digest"]
-        return {"ok": True, "events": len(evs), "head": prev}
+        from rek.evidence.integrity import check_chain
+
+        r = check_chain(self.root, allow_missing=True)
+        if not r["ok"]:
+            f = r["failures"][0]
+            r["code"] = f["code"]
+            r["reason"] = f["detail"]
+        return r
 
     def put_artifact(self, data: bytes, name: str) -> str:
         d = sha256_hex(data)
@@ -222,31 +226,18 @@ class RunStore:
             raise IntegrityError(f"run state {s} not in {allowed}")
 
     def build_manifest(self) -> dict:
-        files = {}
-        for path in sorted(self.root.rglob("*")):
-            if not path.is_file():
-                continue
-            rel = path.relative_to(self.root).as_posix()
-            if rel in MANIFEST_EXCLUDE or rel.startswith("replay/") or path.name.startswith(".") or ".partial." in path.name:
-                continue
-            files[rel] = {"sha256": sha256_hex(path.read_bytes()), "bytes": path.stat().st_size}
+        from rek.evidence.integrity import manifest_members, manifest_root
+
+        files = {rel: {"sha256": sha256_hex(path.read_bytes()), "bytes": path.stat().st_size} for rel, path in manifest_members(self.root).items()}
         man = {"schema": "rek.manifest/1", "run_id": self.root.name, "utc": utc_now(), "files": files}
-        man["root"] = framed_digest("rek.manifest", [canonical_json({"run_id": man["run_id"], "files": files})])
+        man["root"] = manifest_root(man["run_id"], files)
         atomic_write_json(self.p("manifest.json"), man)
         return man
 
     def verify_manifest(self) -> dict:
-        if not self.p("manifest.json").exists():
-            return {"ok": False, "reason": "manifest missing"}
-        man = read_json(self.p("manifest.json"))
-        bad = []
-        for rel, meta in man["files"].items():
-            path = self.p(rel)
-            if not path.exists():
-                bad.append({"file": rel, "reason": "missing"})
-            elif sha256_hex(path.read_bytes()) != meta["sha256"]:
-                bad.append({"file": rel, "reason": "changed"})
-        root = framed_digest("rek.manifest", [canonical_json({"run_id": man["run_id"], "files": man["files"]})])
-        if root != man.get("root"):
-            bad.append({"file": "manifest.json", "reason": "root mismatch"})
-        return {"ok": not bad, "root": man.get("root"), "problems": bad, "files": len(man["files"])}
+        from rek.evidence.integrity import audit_manifest
+
+        r = audit_manifest(self.root)
+        if r["status"] == "not_built":
+            return {"ok": False, "reason": "manifest missing", "status": "not_built", "problems": []}
+        return r

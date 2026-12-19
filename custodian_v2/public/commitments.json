@@ -1,0 +1,9 @@
+{
+ "batches": {
+  "A": "66a2bcffe8dc2424713c23a89d182efe5b23cd162a8d83356dca2d59f6511402",
+  "B": "06d20a4ce2e92adcf2746af03835586300fc66bf8d4d9a981d761d3fa7a6e62c",
+  "dev": "d1db6b0bcfe6a347783cfb23cc65a427ad759ba65a4be172fbd1830be0bb96d3"
+ },
+ "prereg_sha256": "cfe005e705e3e91d25ee761bab33be81df673383876d4970abe9a3edacff1257",
+ "schema": "rek.v2.commitments/1"
+}

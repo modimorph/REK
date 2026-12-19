@@ -1,0 +1,30 @@
+{
+ "batch": "A",
+ "commitment": "66a2bcffe8dc2424713c23a89d182efe5b23cd162a8d83356dca2d59f6511402",
+ "count": 19,
+ "prediction_schema": "rek.pred/2",
+ "rev": "rek.proto/2",
+ "schema": "rek.v2.public_batch/1",
+ "targets": [
+  "t1b0541943076",
+  "t1be0385bd901",
+  "t2120f589708b",
+  "t21aac41758b5",
+  "t229b3ade41b5",
+  "t4cfb950d671a",
+  "t503e8e504a78",
+  "t7f39fbea8bd1",
+  "t859ab40c29e1",
+  "t95ca73dd0df0",
+  "ta433135270a7",
+  "ta5c66b2de95f",
+  "tb06397319338",
+  "tbf193f60df74",
+  "td0f10b33140d",
+  "te0e9c2dd9780",
+  "te7dfcbcdeb18",
+  "tf93573b2406d",
+  "tfbf18e543445"
+ ],
+ "worker": "python3 -I custodian_v2/oracle_worker.py --batch A"
+}

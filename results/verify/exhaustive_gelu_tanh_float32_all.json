@@ -1,0 +1,115 @@
+{
+ "assumptions": [
+  "IEEE 754 binary64 add, mul, div and sqrt as executed by numpy on this machine; libm exp, tanh, erf, erfc of this machine (not correctly rounded, faithful in practice)",
+  "the float64 reference is treated as exact; its own error is below 1e-6 float32 ULP except where noted by mpmath",
+  "ULP is the float32 ULP of the reference value, with the subnormal ULP 2^-149 as floor",
+  "the certificate covers this machine, this numpy build and this emitted source digest only; no compiler or GPU path is covered"
+ ],
+ "contract_abs_bound": 4096.0,
+ "counts": {
+  "count": 4294967296,
+  "finite_inputs": 4278190080,
+  "finite_to_nonfinite": 0,
+  "nan_inputs": 16777214,
+  "nan_not_propagated": 0,
+  "norm_cpu_fail": 0,
+  "norm_cpu_fail_in_contract": 0,
+  "ulp_gt_1": 0,
+  "ulp_gt_half": 0
+ },
+ "domain": "float32_all",
+ "domain_size": 4294967296,
+ "elapsed_s": 38.09,
+ "emitted_source_sha256": "40af7a873818d6ed9da6394032bacc936fb60ce603b3d1ab782a338732dcfd8d",
+ "family": "gelu_tanh",
+ "inf_cases": {
+  "+inf": {
+   "limit": "inf",
+   "matches_limit": true,
+   "output": "inf"
+  },
+  "-inf": {
+   "limit": "-0.0",
+   "matches_limit": true,
+   "output": "-0.0"
+  }
+ },
+ "metric_notes": {
+  "norm_cpu": "|out-ref| / (atol + rtol*|ref|) with the v1 cpu tolerance",
+  "rel_normal": "relative error where |reference| >= 2^-126",
+  "ulp_gt_1_neg_abs_x": "value is -|x| of the input closest to zero whose error exceeds 1 ULP (null when none)"
+ },
+ "reference": "float64, cancellation-free formula (silu, gelu_tanh: x/(1+exp(-t)); gelu_exact: 0.5*x*math.erfc(-x/sqrt2)); worst cases re-checked with mpmath at 120 digits",
+ "schema": "rek.verify.exhaustive/1",
+ "subject": "v1 emitted CPU source: rek.emit.cpu.render_cpu(rek.contracts.make_ir(family))",
+ "tolerance_cpu": [
+  2e-06,
+  2e-05
+ ],
+ "tools": {
+  "machine": "arm64",
+  "numpy": "2.4.6",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "python": "3.11.12"
+ },
+ "workers": 6,
+ "worst": {
+  "abs": {
+   "bits": "0x40878b38",
+   "emitted_output": "4.23572301864624",
+   "reference_float64": "4.235722780227668",
+   "reference_mpmath": "4.235722780227667",
+   "value": 2.3841857199613514e-07,
+   "x": "4.235744476318359"
+  },
+  "norm_cpu": {
+   "bits": "0x4080098a",
+   "emitted_output": "4.001094341278076",
+   "reference_float64": "4.001094579623964",
+   "reference_mpmath": "4.001094579623964",
+   "value": 0.002905881384684053,
+   "x": "4.001164436340332"
+  },
+  "norm_cpu_in_contract": {
+   "bits": "0x4080098a",
+   "emitted_output": "4.001094341278076",
+   "reference_float64": "4.001094579623964",
+   "reference_mpmath": "4.001094579623964",
+   "value": 0.002905881384684053,
+   "x": "4.001164436340332"
+  },
+  "rel": {
+   "bits": "0x00000001",
+   "emitted_output": "0.0",
+   "reference_float64": "7.006492321624085e-46",
+   "reference_mpmath": "7.006492321624085e-46",
+   "value": 1.0,
+   "x": "1.401298464324817e-45"
+  },
+  "rel_normal": {
+   "bits": "0x3cf9ec41",
+   "emitted_output": "0.01562533713877201",
+   "reference_float64": "0.015625338070091442",
+   "reference_mpmath": "0.015625338070091442",
+   "value": 5.960315400018028e-08,
+   "x": "0.030508162453770638"
+  },
+  "ulp": {
+   "bits": "0x00000001",
+   "emitted_output": "0.0",
+   "reference_float64": "7.006492321624085e-46",
+   "reference_mpmath": "7.006492321624085e-46",
+   "value": 0.5,
+   "x": "1.401298464324817e-45"
+  },
+  "ulp_gt_1_neg_abs_x": null,
+  "ulp_in_contract": {
+   "bits": "0x00000001",
+   "emitted_output": "0.0",
+   "reference_float64": "7.006492321624085e-46",
+   "reference_mpmath": "7.006492321624085e-46",
+   "value": 0.5,
+   "x": "1.401298464324817e-45"
+  }
+ }
+}

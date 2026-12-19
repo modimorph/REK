@@ -129,7 +129,7 @@ def test_replay_verify_ok_then_fails_after_artifact_byte_change(rid):
     data[-1] ^= 0x01
     art.write_bytes(bytes(data))
     code, out = H.rek("replay", "--run", f"runs/{rid}", "--verify")
-    assert code == 4 and out["ok"] is False
+    assert code == 6 and out["ok"] is False and any(f["code"] == "ARTIFACT_MODIFIED" for f in out["integrity_failures"])
 
 
 def test_report_counts_sum_to_targets(rid):

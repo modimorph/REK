@@ -3,7 +3,23 @@ from __future__ import annotations
 
 from rek.contracts import MAX_ROWS, MAX_WIDTH, NORM_FAMILIES, sha256_hex, validate_ir
 
-_HEADER = '''"""REK v1 emitted CPU kernel, family {family}{eps_note}. Dependencies: numpy and the Python standard library only."""
+_ERFC_MATH = "_ERFC = np.frompyfunc(math.erfc, 1, 1)\n"
+
+_ERFC_NATIVE = '''try:
+    from scipy.special import erfc as _SCIPY_ERFC
+except Exception:
+    _SCIPY_ERFC = None
+ERF_BACKEND = "scipy.special.erfc" if _SCIPY_ERFC is not None else "math.erfc"
+_ERFC = np.frompyfunc(math.erfc, 1, 1)
+
+
+def _erfc(z):
+    if _SCIPY_ERFC is not None:
+        return np.asarray(_SCIPY_ERFC(z), dtype=np.float64)
+    return _ERFC(z).astype(np.float64)
+'''
+
+_HEADER = '''"""REK v1 emitted CPU kernel, family {family}{eps_note}. Dependencies: numpy and the Python standard library{extra_dep}."""
 import math
 
 import numpy as np
@@ -14,8 +30,7 @@ MAX_ROWS = {max_rows}
 MAX_WIDTH = {max_width}
 SQRT1_2 = 1.0 / math.sqrt(2.0)
 SQRT_2_OVER_PI = math.sqrt(2.0 / math.pi)
-_ERF = np.frompyfunc(math.erf, 1, 1)
-
+{erf_block}
 
 def _guard(x):
     if not isinstance(x, np.ndarray):
@@ -68,12 +83,16 @@ _BODIES = {
         "    out = np.where(x64 >= 0.0, x64 / (1.0 + ex), x64 * ex / (1.0 + ex))"
     ),
     "gelu_exact": (
-        "    erf = _ERF(x64 * SQRT1_2).astype(np.float64)\n"
-        "    out = 0.5 * x64 * (1.0 + erf)"
+        "    erfc = _erfc(-x64 * SQRT1_2)\n"
+        "    with np.errstate(invalid=\"ignore\"):\n"
+        "        out = np.where(np.isinf(x64), np.where(x64 > 0.0, x64, -0.0), 0.5 * x64 * erfc)"
     ),
     "gelu_tanh": (
         "    inner = SQRT_2_OVER_PI * (x64 + 0.044715 * x64 * x64 * x64)\n"
-        "    out = 0.5 * x64 * (1.0 + np.tanh(inner))"
+        "    ex = np.exp(-np.abs(2.0 * inner))\n"
+        "    sig = np.where(inner >= 0.0, 1.0 / (1.0 + ex), ex / (1.0 + ex))\n"
+        "    with np.errstate(invalid=\"ignore\"):\n"
+        "        out = np.where(np.isinf(x64), np.where(x64 > 0.0, x64, -0.0), x64 * sig)"
     ),
 }
 
@@ -87,7 +106,9 @@ def render_cpu(ir: dict) -> bytes:
     else:
         eps_literal, eps_note = "None", ""
     src = _HEADER.format(family=fam, eps_note=eps_note, eps_literal=eps_literal, max_rows=MAX_ROWS,
-                         max_width=MAX_WIDTH, body=_BODIES[fam])
+                         max_width=MAX_WIDTH, body=_BODIES[fam],
+                         erf_block=_ERFC_NATIVE if fam == "gelu_exact" else _ERFC_MATH,
+                         extra_dep=", with scipy.special used when importable" if fam == "gelu_exact" else " only")
     return src.encode("utf-8")
 
 
