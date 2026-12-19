@@ -1,0 +1,321 @@
+{
+  "triton": "3.8.0",
+  "compiled": [
+    {
+      "blocks": [
+        16,
+        8,
+        8,
+        8
+      ],
+      "bytes": 22944,
+      "sha256": "038f54f6882ba39a895c1a09c93be4e4a2a0926c4a32be214bec0fa69cb8caed"
+    },
+    {
+      "blocks": [
+        16,
+        64,
+        8,
+        16
+      ],
+      "bytes": 43424,
+      "sha256": "11f31a8cef767e4b02b34c36da056c89f0c21a5bf523026846261f580fd9532a"
+    },
+    {
+      "blocks": [
+        16,
+        32,
+        16,
+        16
+      ],
+      "bytes": 32416,
+      "sha256": "7b7953bcf4231487aaeae0af72d988b0e13d856645bc78ea973970a62d4a16bf"
+    }
+  ],
+  "source_sha256": "2a7612e13047e0cdfc93aaeb6f83e43219c264fa8eef3ff0f9d8f2f8131a92d3",
+  "device_execution": false,
+  "target": "sm_89",
+  "scope": "Offline compilation and CPU Triton interpreter, no GPU execution or timing.",
+  "interpreter": [
+    {
+      "shape": "mla_probe_default",
+      "mode": "prefill",
+      "fixture": "2dade63d181ea1df15e82cd30fdcc293b488857922f9dd15f135deead2594e1d",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.555559634436321e-07,
+        "max_norm_error": 0.02644509959256116,
+        "worst_index": [
+          4,
+          7
+        ],
+        "expected_at_worst": -0.07795866107245053,
+        "actual_at_worst": -0.07795875519514084,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "mla_probe_default",
+      "mode": "decode",
+      "fixture": "b1da3ba5708caabef45b79ad353bb12494e8ff73b95cb0f0e18b3c3d92bb2de2",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.1748227923824572e-07,
+        "max_norm_error": 0.023872252946923585,
+        "worst_index": [
+          0,
+          11
+        ],
+        "expected_at_worst": -0.06894337515413554,
+        "actual_at_worst": -0.06894345581531525,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "mla_synthetic_64",
+      "mode": "prefill",
+      "fixture": "5372d2a8ff78681740f7e13133da94267a1f95d018d5e50171f485952f7c9a05",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 5.158463375898314e-07,
+        "max_norm_error": 0.12466119633802655,
+        "worst_index": [
+          1,
+          43
+        ],
+        "expected_at_worst": 0.02692615407641707,
+        "actual_at_worst": 0.026925837621092796,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "mla_synthetic_64",
+      "mode": "decode",
+      "fixture": "fecd7c1fa3f03ac44a41f404e5a7b3cb522559b1ab795a2a20d98dd9788b2e47",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.1363155207055886e-07,
+        "max_norm_error": 0.052447682638486016,
+        "worst_index": [
+          0,
+          17
+        ],
+        "expected_at_worst": 0.008254176869303818,
+        "actual_at_worst": 0.008254063315689564,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_1",
+      "mode": "prefill",
+      "fixture": "f03b7d08442b882e48e33b4461a872928fb50776474a1f8f9534e22b3c967d56",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 3.127252861112595e-07,
+        "max_norm_error": 0.021595637882541253,
+        "worst_index": [
+          0,
+          9
+        ],
+        "expected_at_worst": -0.25469729722981244,
+        "actual_at_worst": -0.25469714403152466,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_1",
+      "mode": "decode",
+      "fixture": "8b75b7f9fe1b9301e43c91dd1bd59d8c0a26c487d5922fb80d13598de1c7e818",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 4.4642118890436677e-07,
+        "max_norm_error": 0.06102237268935549,
+        "worst_index": [
+          0,
+          17
+        ],
+        "expected_at_worst": -0.08717514082527128,
+        "actual_at_worst": -0.08717536926269531,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_15",
+      "mode": "prefill",
+      "fixture": "b2f4fcd0f9ab8d90fd29a3c96f3b236499ec09de8f1f79f5117a4de42a97e206",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 2.9033308157622173e-07,
+        "max_norm_error": 0.052874898372122635,
+        "worst_index": [
+          12,
+          3
+        ],
+        "expected_at_worst": 0.017843015670437883,
+        "actual_at_worst": 0.01784314028918743,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_15",
+      "mode": "decode",
+      "fixture": "ecd808a1cb766cf281b0075e1f85cb7036df2932a99e8763374bd159b9198661",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.4899448319560804e-07,
+        "max_norm_error": 0.031132349806657772,
+        "worst_index": [
+          0,
+          3
+        ],
+        "expected_at_worst": -0.13929206134601668,
+        "actual_at_worst": -0.13929221034049988,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_16",
+      "mode": "prefill",
+      "fixture": "976665caa18d48e44ff8d7a75034d3e76add3f5a9f80267b477ca182b81b05d4",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 2.8777565064252997e-07,
+        "max_norm_error": 0.06284855036443118,
+        "worst_index": [
+          3,
+          12
+        ],
+        "expected_at_worst": -0.053009951963806645,
+        "actual_at_worst": -0.0530097596347332,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_16",
+      "mode": "decode",
+      "fixture": "09dce1312729f984e9043ed08e53fea67b1f1e0eb6b0cc4f898a8698f6ee9658",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.066048151421306e-07,
+        "max_norm_error": 0.016955153204573775,
+        "worst_index": [
+          0,
+          2
+        ],
+        "expected_at_worst": 0.07766522402918676,
+        "actual_at_worst": 0.0776652842760086,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_17",
+      "mode": "prefill",
+      "fixture": "ad5d48ef595e5b923c5f8d018a0480625428c5c1c200978dd8aff5b447f7202c",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 3.9558486975010965e-07,
+        "max_norm_error": 0.05499973121422689,
+        "worst_index": [
+          1,
+          4
+        ],
+        "expected_at_worst": -0.0602981398536139,
+        "actual_at_worst": -0.060298316180706024,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_17",
+      "mode": "decode",
+      "fixture": "53a92f393e743f0f7c3a83896c4a808e6f82514b65a503a73c063cd04e0906b1",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 1.7364029980537765e-07,
+        "max_norm_error": 0.026402408083741887,
+        "worst_index": [
+          0,
+          16
+        ],
+        "expected_at_worst": 0.05164961332136821,
+        "actual_at_worst": 0.05164969339966774,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_33",
+      "mode": "prefill",
+      "fixture": "ef3ab050f9c28ad8c53014094faecc5dc9a05c1f147271a110a71f90d835ddb4",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 5.675520877712614e-07,
+        "max_norm_error": 0.05872622663936043,
+        "worst_index": [
+          0,
+          21
+        ],
+        "expected_at_worst": 0.11320709891912736,
+        "actual_at_worst": 0.11320684850215912,
+        "failing_count": 0
+      }
+    },
+    {
+      "shape": "tail_33",
+      "mode": "decode",
+      "fixture": "8632d10ab500f384d55726f144e1e1694c668f7192bf232c8442b31a850347db",
+      "comparison": {
+        "path": "cpu",
+        "atol": 2e-06,
+        "rtol": 2e-05,
+        "pass": true,
+        "max_abs_error": 8.412235907861998e-08,
+        "max_norm_error": 0.025290544126977947,
+        "worst_index": [
+          0,
+          19
+        ],
+        "expected_at_worst": -0.005274030077653022,
+        "actual_at_worst": -0.00527397682890296,
+        "failing_count": 0
+      }
+    }
+  ]
+}
