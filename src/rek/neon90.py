@@ -1360,9 +1360,7 @@ def run_bounded_optimization_search(
                 trial_rec["rejection_reason"] = val_res.get("reason", "validation_failed")
 
             trial_rec["trial_wall_ms"] = (time.perf_counter() - t_trial0) * 1e3
-            trial_rec["evidence_digest"] = record_digest("rek.neon90.trial", trial_rec, exclude="evidence_digest")
             cand_records.append(trial_rec)
-            history.append(trial_rec)
 
         valid_cands = [r for r in cand_records if r["status"] == "valid_measured"]
         if not valid_cands:
@@ -1382,6 +1380,8 @@ def run_bounded_optimization_search(
             else:
                 r["throughput_ratio_vs_fastest"] = 0.0
                 r["outcome"] = "rejected_negative_control" if r["is_negative_control"] else "rejected_failure"
+            r["evidence_digest"] = record_digest("rek.neon90.trial", r, exclude="evidence_digest")
+            history.append(r)
 
         per_workload_results.append({
             "workload": w.to_dict(),
@@ -1427,6 +1427,7 @@ def run_bounded_optimization_search(
         "selection_rule": "regime_best_geomean_dev_verified",
         "frozen_before_fresh_eval": True,
         "selected_by_mode": selected_by_mode,
+        "selected_family_by_mode": {m: SCHEDULE_MAP[s].family for m, s in selected_by_mode.items()},
         "fallback_schedule": STANDALONE_SCHEDULE,
         "regime_rankings": regime_rankings,
         "dev_workload_names": [w.name for w in dev_workloads],
@@ -1826,6 +1827,39 @@ def run_experiment(
         1 for c in cases
         if c["rek_selected"].get("paired_vs_frozen_standalone", {}).get("verdict") == "faster_in_session"
     )
+    any_timer_limited = any(
+        bool(c["rek_selected"].get("paired_vs_frozen_standalone", {}).get("timer_limited", False))
+        for c in cases
+    )
+    # Single-schedule ablation: how well does ANY single frozen valid schedule score across all fresh cases?
+    single_schedule_ablation = []
+    for spec in CANDIDATE_SCHEDULES:
+        if spec.is_negative_control:
+            continue
+        ok_cnt = 0
+        ge90_cnt = 0
+        ratios_s = []
+        for c in cases:
+            match = next(comp for comp in c["comparators"] if comp["schedule"] == spec.name)
+            if match["correct"]:
+                ok_cnt += 1
+            r_val = float(match["sweep_throughput_ratio_vs_fastest"])
+            ratios_s.append(r_val)
+            if match["correct"] and r_val >= THROUGHPUT_GATE_RATIO:
+                ge90_cnt += 1
+        single_schedule_ablation.append({
+            "schedule": spec.name,
+            "family": spec.family,
+            "correctness_passed": ok_cnt,
+            "throughput_ge_90pct_passed": ge90_cnt,
+            "total": n_cases,
+            "min_sweep_ratio_vs_fastest": float(min(ratios_s)),
+            "median_sweep_ratio_vs_fastest": float(np.median(ratios_s)),
+        })
+    single_schedule_ablation.sort(
+        key=lambda x: (-x["throughput_ge_90pct_passed"], -x["min_sweep_ratio_vs_fastest"], x["schedule"])
+    )
+
     all_neg_controls_rejected = bool(
         opt_search["negative_controls_retained"]["all_rejected"]
         and all(c["negative_controls_rejected"] for c in cases)
@@ -1836,6 +1870,7 @@ def run_experiment(
         and rek_ge90 == n_cases
         and all_neg_controls_rejected
         and shapes_disjoint
+        and (not any_timer_limited)
     )
 
     src_dir = Path(__file__).resolve().parent
@@ -1908,6 +1943,8 @@ def run_experiment(
             },
             "probe_discovery_all_ok": probe_discovery["all_ok"],
             "all_negative_controls_rejected": all_neg_controls_rejected,
+            "any_timer_limited_flag": any_timer_limited,
+            "single_schedule_ablation": single_schedule_ablation,
             "claims": {
                 "threshold_90pct_established_on_fresh_cpu_suite": threshold_90_established,
                 "beats_frozen_standalone_on_all_fresh_cpu_cases": bool(rek_faster_count == n_cases),

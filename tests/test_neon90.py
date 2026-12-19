@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from rek import mla_probe as mp
 from rek import neon90 as n90
-from rek.contracts import ContractError, compare, record_digest
+from rek.contracts import ContractError, canonical_json, compare, framed_digest, record_digest
 
 
 def _small_prefill(gate_mode: str = "channel") -> n90.MlaWorkload:
@@ -331,6 +331,17 @@ def test_end_to_end_experiment_separate_scoring_and_honest_claims() -> None:
     assert rep["summary"]["claims"]["agent_impact_claimed"] is False
     assert any("Etched" in lim and "GPU" in lim for lim in rep["limitations"])
     assert record_digest("rek.neon90.report", rep, exclude="evidence") == rep["evidence"]["report_digest"]
+    assert framed_digest("rek.neon90.cases", [canonical_json(rep["cases"])]) == rep["evidence"]["cases_digest"]
+    assert framed_digest("rek.neon90.history", [canonical_json(rep["experiment_history"])]) == rep["evidence"]["history_digest"]
+    assert framed_digest("rek.neon90.probe", [canonical_json(rep["probe_discovery"])]) == rep["evidence"]["probe_discovery_digest"]
+    for h in rep["experiment_history"]:
+        assert record_digest("rek.neon90.trial", h, exclude="evidence_digest") == h["evidence_digest"]
+    for r in rep["optimization_search"]["dev_results"]:
+        for cand in r["candidates"]:
+            assert record_digest("rek.neon90.trial", cand, exclude="evidence_digest") == cand["evidence_digest"]
+    assert len(rep["summary"]["single_schedule_ablation"]) == len(
+        [s for s in n90.CANDIDATE_SCHEDULES if not s.is_negative_control]
+    )
     for c in rep["cases"]:
         assert c["input_digests"]["validation_timing_disjoint"]
         assert c["negative_controls_rejected"]
