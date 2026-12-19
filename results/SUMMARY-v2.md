@@ -21,7 +21,7 @@ This file covers the v2 expansion of 16 December 2026. It sits next to `results/
 | T4 | Discovery beyond the v1 catalog (IR v2, bounded composition search, `rek.proto/2` client, Triton emitter) | `docs/research-v2.md`, `docs/v2-notes.md` |
 | T1 | Independent challenge custodian `custodian_v2` and its pre-registration | `protocols/v2/` |
 
-Everything, including T1 (`custodian_v2`), is in the tree of branch `v2`. Source commits are listed in the delivery commit message.
+Everything, including T1 (`custodian_v2`), is in the integration tree. See README.md for the historical revision mapping.
 
 ## Independent evaluation
 
@@ -161,9 +161,9 @@ Clean clone, CPU track (Python 3.11, `uv`):
 
 ```sh
 git clone https://github.com/modimorph/REK.git rek-clean && cd rek-clean
-git checkout v2
+git checkout research/rek90-integration
 uv venv -p 3.11 .venv
-uv pip install -p .venv/bin/python -e . pytest
+uv pip install -p .venv/bin/python -e '.[test,verify,cpu-fast]'
 .venv/bin/python -m rek doctor --device cpu --json
 .venv/bin/python -m pytest -q
 ```

@@ -12,6 +12,7 @@ dependencies = ["numpy>=2.0"]
 [project.optional-dependencies]
 test = ["pytest>=8"]
 verify = ["mpmath>=1.4.1"]
+cpu-fast = ["scipy>=1.11"]
 gpu = ["torch>=2.4", "triton>=3.0"]
 
 [tool.setuptools.packages.find]

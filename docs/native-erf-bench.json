@@ -1,0 +1,164 @@
+{
+ "python": "3.11.12",
+ "numpy": "2.4.6",
+ "scipy": "1.17.1",
+ "machine": "macOS-27.0-arm64-arm-64bit",
+ "cpu": "arm",
+ "steady_us": [
+  {
+   "shape": [
+    1,
+    16
+   ],
+   "elements": 16,
+   "v1_gelu_previous": 6.14,
+   "v1_gelu_fallback_path": 6.21,
+   "v1_gelu_native": 4.93,
+   "v2_gelu_previous(=fallback)": 7.3,
+   "v2_gelu_native": 5.92,
+   "raw_erf_math_frompyfunc": 1.69,
+   "raw_erf_scipy": 0.52,
+   "ir_evaluate_native": 10.02,
+   "ir_evaluate_previous": 11.15
+  },
+  {
+   "shape": [
+    1,
+    256
+   ],
+   "elements": 256,
+   "v1_gelu_previous": 19.0,
+   "v1_gelu_fallback_path": 19.13,
+   "v1_gelu_native": 6.88,
+   "v2_gelu_previous(=fallback)": 20.28,
+   "v2_gelu_native": 7.35,
+   "raw_erf_math_frompyfunc": 14.03,
+   "raw_erf_scipy": 1.82,
+   "ir_evaluate_native": 11.44,
+   "ir_evaluate_previous": 24.17
+  },
+  {
+   "shape": [
+    1,
+    4096
+   ],
+   "elements": 4096,
+   "v1_gelu_previous": 224.69,
+   "v1_gelu_fallback_path": 223.76,
+   "v1_gelu_native": 46.24,
+   "v2_gelu_previous(=fallback)": 224.06,
+   "v2_gelu_native": 41.74,
+   "raw_erf_math_frompyfunc": 215.02,
+   "raw_erf_scipy": 42.1,
+   "ir_evaluate_native": 51.97,
+   "ir_evaluate_previous": 231.61
+  },
+  {
+   "shape": [
+    8,
+    4096
+   ],
+   "elements": 32768,
+   "v1_gelu_previous": 1748.1,
+   "v1_gelu_fallback_path": 1749.66,
+   "v1_gelu_native": 447.97,
+   "v2_gelu_previous(=fallback)": 1744.74,
+   "v2_gelu_native": 400.17,
+   "raw_erf_math_frompyfunc": 1714.54,
+   "raw_erf_scipy": 431.78,
+   "ir_evaluate_native": 404.61,
+   "ir_evaluate_previous": 1748.99
+  },
+  {
+   "shape": [
+    64,
+    4096
+   ],
+   "elements": 262144,
+   "v1_gelu_previous": 14993.75,
+   "v1_gelu_fallback_path": 14826.98,
+   "v1_gelu_native": 3658.92,
+   "v2_gelu_previous(=fallback)": 14640.23,
+   "v2_gelu_native": 3255.83,
+   "raw_erf_math_frompyfunc": 14447.02,
+   "raw_erf_scipy": 3544.54,
+   "ir_evaluate_native": 3265.94,
+   "ir_evaluate_previous": 14748.79
+  },
+  {
+   "shape": [
+    512,
+    4096
+   ],
+   "elements": 2097152,
+   "v2_gelu_previous(=fallback)": 117452.58,
+   "v2_gelu_native": 26046.04,
+   "raw_erf_math_frompyfunc": 117696.42,
+   "raw_erf_scipy": 28155.33,
+   "ir_evaluate_native": 26217.25,
+   "ir_evaluate_previous": 121085.92
+  }
+ ],
+ "cold": {
+  "v1_previous@1x16": {
+   "module_load_ms": 0.07,
+   "first_call_ms": 14.12,
+   "second_call_ms": 0.01,
+   "process_wall_ms": 76.99
+  },
+  "v1_previous@64x4096": {
+   "module_load_ms": 0.07,
+   "first_call_ms": 32.56,
+   "second_call_ms": 15.69,
+   "process_wall_ms": 112.61
+  },
+  "v1_fallback_path@1x16": {
+   "module_load_ms": 0.07,
+   "first_call_ms": 13.66,
+   "second_call_ms": 0.01,
+   "process_wall_ms": 76.81
+  },
+  "v1_fallback_path@64x4096": {
+   "module_load_ms": 0.08,
+   "first_call_ms": 32.06,
+   "second_call_ms": 15.83,
+   "process_wall_ms": 112.08
+  },
+  "v1_native@1x16": {
+   "module_load_ms": 99.52,
+   "first_call_ms": 0.12,
+   "second_call_ms": 0.01,
+   "process_wall_ms": 173.51
+  },
+  "v1_native@64x4096": {
+   "module_load_ms": 94.9,
+   "first_call_ms": 5.95,
+   "second_call_ms": 3.72,
+   "process_wall_ms": 176.59
+  },
+  "v2_fallback_path@1x16": {
+   "module_load_ms": 0.07,
+   "first_call_ms": 13.46,
+   "second_call_ms": 0.01,
+   "process_wall_ms": 75.74
+  },
+  "v2_fallback_path@64x4096": {
+   "module_load_ms": 0.07,
+   "first_call_ms": 30.49,
+   "second_call_ms": 15.33,
+   "process_wall_ms": 107.91
+  },
+  "v2_native@1x16": {
+   "module_load_ms": 94.38,
+   "first_call_ms": 0.11,
+   "second_call_ms": 0.01,
+   "process_wall_ms": 166.42
+  },
+  "v2_native@64x4096": {
+   "module_load_ms": 99.22,
+   "first_call_ms": 5.79,
+   "second_call_ms": 3.49,
+   "process_wall_ms": 184.52
+  }
+ }
+}

@@ -19,8 +19,8 @@
  },
  "domain": "float32_all",
  "domain_size": 4294967296,
- "elapsed_s": 116.37,
- "emitted_source_sha256": "05c629a7cf66d407f0a785da810d121ffd5bc72097da3208e1efd34263d41cb9",
+ "elapsed_s": 224.28,
+ "emitted_source_sha256": "a60dc9ca7ae87d4a2ccaf54db67207abf02a12bb0b1491aa09381c1cc83c6435",
  "family": "gelu_exact",
  "inf_cases": {
   "+inf": {
@@ -52,7 +52,7 @@
   "platform": "macOS-27.0-arm64-arm-64bit",
   "python": "3.11.12"
  },
- "workers": 6,
+ "workers": 10,
  "worst": {
   "abs": {
    "bits": "0x40816242",

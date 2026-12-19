@@ -7,6 +7,28 @@ from rek.v2 import ir as IR
 
 EMITTER_VERSION = "rek.cpu/2"
 
+_ERF_MATH = '''_ERF = np.frompyfunc(math.erf, 1, 1)
+
+
+def _erf(v):
+    return np.asarray(_ERF(np.asarray(v, dtype=np.float64)), dtype=np.float64)
+'''
+
+_ERF_NATIVE = '''try:
+    from scipy.special import erf as _SCIPY_ERF
+except Exception:
+    _SCIPY_ERF = None
+ERF_BACKEND = "scipy.special.erf" if _SCIPY_ERF is not None else "math.erf"
+_ERF = np.frompyfunc(math.erf, 1, 1)
+
+
+def _erf(v):
+    v = np.asarray(v, dtype=np.float64)
+    if _SCIPY_ERF is not None:
+        return np.asarray(_SCIPY_ERF(v), dtype=np.float64)
+    return np.asarray(_ERF(v), dtype=np.float64)
+'''
+
 _HEAD = '''"""REK generated CPU module ({emitter}); expression {digest}; float64 evaluation with one final float32 cast."""
 import math
 
@@ -14,12 +36,7 @@ import numpy as np
 
 INPUTS = {inputs}
 OUTPUTS = {outputs}
-_ERF = np.frompyfunc(math.erf, 1, 1)
-
-
-def _erf(v):
-    return np.asarray(_ERF(np.asarray(v, dtype=np.float64)), dtype=np.float64)
-
+{erf_block}
 
 def _sigmoid(v):
     z = np.exp(-np.abs(v))
@@ -96,5 +113,5 @@ def render_cpu(g: IR.Graph, roots: dict[str, int], inputs: tuple[str, ...]) -> b
         lines.append(f"        {v} = {expr}")
     outs = ", ".join(f'"{k}": np.broadcast_to(v{doc["outputs"][k]}, (rows, width)).astype(np.float32)' for k in IR.OUTPUT_NAMES if k in doc["outputs"])
     lines.append(f"    return {{{outs}}}")
-    head = _HEAD.format(emitter=EMITTER_VERSION, digest=IR.ir_digest(doc)[:16], inputs=repr(tuple(inputs)), outputs=repr(tuple(k for k in IR.OUTPUT_NAMES if k in roots)))
+    head = _HEAD.format(emitter=EMITTER_VERSION, digest=IR.ir_digest(doc)[:16], erf_block=(_ERF_NATIVE if any(r["op"] == "erf" for r in doc["nodes"]) else _ERF_MATH), inputs=repr(tuple(inputs)), outputs=repr(tuple(k for k in IR.OUTPUT_NAMES if k in roots)))
     return (head + "\n".join(lines) + "\n").encode()

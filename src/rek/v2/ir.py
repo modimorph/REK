@@ -172,10 +172,31 @@ def eval_reduce(op: str, v, kind: str):
 
 
 _ERF = np.frompyfunc(math.erf, 1, 1)
+_ERF_STATE: dict = {}
+
+
+def erf_math(v):
+    return np.asarray(_ERF(np.asarray(v, dtype=np.float64)), dtype=np.float64)
+
+
+def _resolve_erf():
+    if "fn" not in _ERF_STATE:
+        try:
+            from scipy.special import erf as native
+        except Exception:
+            _ERF_STATE["fn"], _ERF_STATE["name"] = erf_math, "math.erf"
+        else:
+            _ERF_STATE["fn"] = lambda v: np.asarray(native(np.asarray(v, dtype=np.float64)), dtype=np.float64)
+            _ERF_STATE["name"] = "scipy.special.erf"
+    return _ERF_STATE
+
+
+def erf_backend() -> str:
+    return _resolve_erf()["name"]
 
 
 def _erf(v):
-    return np.asarray(_ERF(np.asarray(v, dtype=np.float64)), dtype=np.float64)
+    return _resolve_erf()["fn"](v)
 
 
 def _sigmoid(v):

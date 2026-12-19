@@ -1,0 +1,341 @@
+{
+  "baseline": {
+    "commit": "b61fa35d67ede312a1ad93597ac97df1ed7be807",
+    "emitted_source_sha256": "05c629a7cf66d407f0a785da810d121ffd5bc72097da3208e1efd34263d41cb9",
+    "runtime_backend": "math.erfc via np.frompyfunc",
+    "exhaustive_certificates": {
+      "float16_all": {
+        "path": "results/verify/original/exhaustive_gelu_exact_float16_all.json",
+        "sha256": "8d0a8bedc935166b0c74c49214733e544464e277df113b61d9a914f73bd8d310"
+      },
+      "float32_all": {
+        "path": "results/verify/original/exhaustive_gelu_exact_float32_all.json",
+        "sha256": "683193dd80c11ff3f7de8c07380fc44f1ff25183c49d3c7c5735ec1ca72f40ac"
+      }
+    },
+    "independent_exhaustive_float32_all": true,
+    "independent_exhaustive_float16_all": true,
+    "independent_mpmath_sample_totals": {
+      "norm_fail": 0,
+      "ulp_gt_half": 0,
+      "finite_to_nonfinite": 0,
+      "nan_not_propagated": 0,
+      "inf_limits_ok": true,
+      "max_ulp": 0.5,
+      "max_norm": 0.0029069321677599683,
+      "bit_diff_vs_first": 0
+    }
+  },
+  "accelerated": {
+    "commit": "3ba33cdc367b8e8850bbbc12b226d02cd27b2506",
+    "candidate_commit": "5210d25f378d177d3c6250f4319cef8a220b7fc6",
+    "emitted_source_sha256": "a60dc9ca7ae87d4a2ccaf54db67207abf02a12bb0b1491aa09381c1cc83c6435",
+    "runtime_backend": "scipy.special.erfc; fallback math.erfc when scipy is missing",
+    "exhaustive_certificates": {
+      "float16_all": {
+        "path": "results/verify/exhaustive_gelu_exact_float16_all.json",
+        "sha256": "21bfdc9c45300d944c14287943188e2313ba17e9f61afb581e52f64522fd802d"
+      },
+      "float32_all": {
+        "path": "results/verify/exhaustive_gelu_exact_float32_all.json",
+        "sha256": "3d8deccaf95e9a9e29686d9477bbef74a5dde769fb731cb1b8e8bb1a6b6c6acd"
+      }
+    },
+    "independent_exhaustive_float32_all": true,
+    "independent_exhaustive_float16_all": true,
+    "independent_mpmath_sample_totals": {
+      "norm_fail": 0,
+      "ulp_gt_half": 0,
+      "finite_to_nonfinite": 0,
+      "nan_not_propagated": 0,
+      "inf_limits_ok": true,
+      "max_ulp": 0.5,
+      "max_norm": 0.0029069321677599683,
+      "bit_diff_vs_first": 0
+    },
+    "fallback_runtime_mpmath_sample_totals": {
+      "norm_fail": 0,
+      "ulp_gt_half": 0,
+      "finite_to_nonfinite": 0,
+      "nan_not_propagated": 0,
+      "inf_limits_ok": true,
+      "max_ulp": 0.5,
+      "max_norm": 0.0029069321677599683,
+      "bit_diff_vs_first": 0
+    },
+    "float32_all_bitwise_vs_baseline": {
+      "patterns": 4294967296,
+      "bit_differences_excluding_nan_payload": 0,
+      "both_nan": 16777214,
+      "nan_payload_compared": false
+    }
+  },
+  "registry": {
+    "path": "results/verify/gelu-implementations.json",
+    "sha256": "23488b4f45789048f0872b10efc1638a2dff80ec548245ae2c8a92b165b6a75e",
+    "schema": "rek.gelu_implementations.v1",
+    "family": "gelu_exact",
+    "limits": [
+      "The original certificate applies only to the original emitted source (05c629a7...) running math.erfc.",
+      "The accelerated certificates apply only to the accelerated emitted source (a60dc9ca...) and are not recorded as covering the math.erfc fallback runtime.",
+      "The accelerated source falls back to math.erfc automatically when scipy is missing. That is a different runtime than the one certified, even with the same generated source. No certificate transfers to it automatically.",
+      "No certificate transfers between the two implementations. Each covers its own source digest, machine and numpy build only."
+    ]
+  },
+  "tests": {
+    "baseline": {
+      "commit": "b61fa35d67ede312a1ad93597ac97df1ed7be807",
+      "passed": 630,
+      "skipped": 109,
+      "failed": 0,
+      "errors": 0,
+      "total": 739,
+      "suite_time_s": 695.6,
+      "final_line": "630 passed, 109 skipped in 695.64s (0:11:35)",
+      "status": "complete"
+    },
+    "candidate": {
+      "commit": "5210d25f378d177d3c6250f4319cef8a220b7fc6",
+      "passed": 654,
+      "skipped": 109,
+      "failed": 1,
+      "errors": 0,
+      "total": 764,
+      "suite_time_s": 667.4,
+      "final_line": "1 failed, 654 passed, 109 skipped in 668.07s (0:11:08)",
+      "status": "complete",
+      "failed_tests": [
+        {
+          "id": "tests/custodian_v2/test_review_r3.py::test_floor_wait_overshoot_is_small",
+          "message": "assert 0.0039017080259509396 < 0.003 (max overshoot 3.90 ms against a 3 ms limit)"
+        }
+      ]
+    },
+    "serial": {
+      "commit": "5210d25f378d177d3c6250f4319cef8a220b7fc6",
+      "passed": 655,
+      "skipped": 109,
+      "failed": 0,
+      "errors": 0,
+      "total": 764,
+      "suite_time_s": 473.6,
+      "final_line": "655 passed, 109 skipped in 473.59s (0:07:53)",
+      "status": "complete"
+    },
+    "skips_grouped_by_reason": {
+      "needs torch, triton and a local CUDA device": 3,
+      "device test: set REK_GPU=1 to run on the assigned GPU": 27,
+      "secret generator not present": 68,
+      "no real secrets": 2,
+      "custodian root not given by REK_CUSTODIAN_V2_HOME": 1,
+      "could not import 'torch': No module named 'torch'": 8
+    },
+    "skips_note": "The same 109 skips occur in baseline, candidate and serial. No skip reason relates to GELU.",
+    "new_tests_in_candidate": {
+      "count": 25,
+      "files": {
+        "tests/test_native_erf.py": 16,
+        "tests/test_gelu_provenance.py": 9
+      },
+      "removed_or_modified_existing_tests": 0
+    },
+    "acceptance_tests_unchanged": {
+      "statement": "git diff --diff-filter=MD --name-status b61fa35..5210d25 -- tests prints nothing: no existing test file was modified or deleted. Four test files were added.",
+      "added_files": [
+        "tests/bench_gelu_paired.py",
+        "tests/bench_native_erf.py",
+        "tests/test_gelu_provenance.py",
+        "tests/test_native_erf.py"
+      ]
+    },
+    "history_other_runs": [
+      {
+        "label": "initial environment failures",
+        "failed": 39,
+        "passed": 550,
+        "skipped": 109,
+        "errors": 57,
+        "source": "controller-verified line in archived local Claude task output bhh7n7tgb.output",
+        "evidence_label": "archived-claude-task-bhh7n7tgb.output",
+        "evidence_sha256": "84f6f4acb7655ec4d0275e4f37a38966b933fecc8576313db84b89d97c704b0b"
+      },
+      {
+        "label": "earlier baseline attempt",
+        "failed": 80,
+        "passed": 523,
+        "skipped": 109,
+        "errors": 27,
+        "source": "/tmp/base_full.txt (final line verified; total 739)"
+      },
+      {
+        "label": "pre-certificate-fix run",
+        "failed": 1,
+        "passed": 629,
+        "skipped": 109,
+        "errors": 0,
+        "source": "/tmp/new_full.txt (final line verified; failing test test_float32_certificate_covers_every_bit_pattern[gelu_exact]; total 739)",
+        "note": "The log names no commit. Its total of 739 equals the baseline suite size, not the 764 of the candidate; the artifacts do not say which commit it ran."
+      },
+      {
+        "label": "old historical full-suite result",
+        "failed": 0,
+        "passed": 646,
+        "skipped": 109,
+        "errors": 0,
+        "source": "sibling native-erf/runs/native-erf-suite.xml (755 tests, errors=0, failures=0)",
+        "evidence_label": "native-erf/runs/native-erf-suite.xml",
+        "evidence_sha256": "5d8c6149a38c5ac04dafa94223238dce8b03449262e84376e1e07756aef2d188",
+        "note": "Different suite size (755) from the 739 and 764 here. Not comparable with the new 630, 654 or 655 and not used in any comparison."
+      }
+    ]
+  },
+  "benchmarks": {
+    "status": "partial: one machine, one session",
+    "warm": {
+      "1x16": {
+        "blocks": 60,
+        "calls_per_block": 2000,
+        "outputs_bit_identical": true,
+        "baseline_median_us": 5.979,
+        "baseline_sample_variance_us2": 0.0634,
+        "accelerated_median_us": 4.73,
+        "accelerated_sample_variance_us2": 0.0333,
+        "paired_ratio_median": 1.258,
+        "paired_ratio_mean": 1.261,
+        "paired_ratio_sample_variance": 0.00402,
+        "paired_ratio_min": 1.122,
+        "paired_ratio_p25": 1.238,
+        "paired_ratio_p75": 1.274,
+        "paired_ratio_max": 1.633
+      },
+      "1x4096": {
+        "blocks": 60,
+        "calls_per_block": 40,
+        "outputs_bit_identical": true,
+        "baseline_median_us": 224.869,
+        "baseline_sample_variance_us2": 41.7281,
+        "accelerated_median_us": 57.225,
+        "accelerated_sample_variance_us2": 8.605,
+        "paired_ratio_median": 3.894,
+        "paired_ratio_mean": 3.882,
+        "paired_ratio_sample_variance": 0.03201,
+        "paired_ratio_min": 3.241,
+        "paired_ratio_p25": 3.827,
+        "paired_ratio_p75": 3.982,
+        "paired_ratio_max": 4.484
+      },
+      "64x4096": {
+        "blocks": 60,
+        "calls_per_block": 2,
+        "outputs_bit_identical": true,
+        "baseline_median_us": 14717.292,
+        "baseline_sample_variance_us2": 48217.6093,
+        "accelerated_median_us": 3982.729,
+        "accelerated_sample_variance_us2": 11620.0324,
+        "paired_ratio_median": 3.705,
+        "paired_ratio_mean": 3.696,
+        "paired_ratio_sample_variance": 0.00954,
+        "paired_ratio_min": 3.455,
+        "paired_ratio_p25": 3.657,
+        "paired_ratio_p75": 3.767,
+        "paired_ratio_max": 3.864
+      }
+    },
+    "cold": {
+      "1x16": {
+        "baseline": {
+          "numpy_import_ms": 36.606,
+          "emitted_load_ms": 0.245,
+          "first_call_ms": 0.039,
+          "second_call_ms": 0.011,
+          "process_wall_ms": 81.356,
+          "process_wall_ms_sample_variance": 101.17
+        },
+        "accelerated": {
+          "numpy_import_ms": 36.182,
+          "emitted_load_ms": 99.771,
+          "first_call_ms": 0.04,
+          "second_call_ms": 0.009,
+          "process_wall_ms": 175.12,
+          "process_wall_ms_sample_variance": 36.98
+        }
+      },
+      "64x4096": {
+        "baseline": {
+          "numpy_import_ms": 36.799,
+          "emitted_load_ms": 0.25,
+          "first_call_ms": 15.506,
+          "second_call_ms": 14.794,
+          "process_wall_ms": 113.358,
+          "process_wall_ms_sample_variance": 16.14
+        },
+        "accelerated": {
+          "numpy_import_ms": 37.215,
+          "emitted_load_ms": 102.399,
+          "first_call_ms": 4.783,
+          "second_call_ms": 4.37,
+          "process_wall_ms": 189.457,
+          "process_wall_ms_sample_variance": 36.04
+        }
+      }
+    },
+    "cold_repeats": 15,
+    "method": "both saved emitted sources exec'd in ONE process (accelerated venv: numpy 2.4.6, scipy 1.17.1); identical input array per shape (seed 20261216, N(0,9) float32); 3 warm-up calls each; 60 blocks, A/B order per block randomized by seeded RNG; each sample = mean us/call over calls_per_block with gc disabled, perf_counter_ns; ratio = baseline/accelerated per block. Cold: fresh `python -I -c` per sample in each implementation's own venv, A/B order randomized, 15 repeats per shape; timings measured inside the child except process_wall_ms (parent perf_counter around subprocess.run).",
+    "env_snapshots": "load averages 6.92 (before) and 6.43 (after); one unrelated python3.14 process at about 99% of one core"
+  },
+  "commands": {
+    "controller_suites": [
+      "python -I -m venv .venv; .venv/bin/python -I -m pip install numpy==2.4.6 scipy==1.17.1 pytest==9.2.0 mpmath==1.4.1; pip install --no-deps -e .  (one fresh checkout per label)",
+      ".venv/bin/python -I -m pytest -q -rs --junitxml=../suite.xml   (run inside each checkout; logs saved as pytest.log)"
+    ],
+    "verify_counts": [
+      "python3 -c \"import xml.etree.ElementTree as E;s=E.parse('runs/repro-30330/serial/suite.xml').getroot();print((s if s.tag=='testsuite' else s[0]).attrib)\"",
+      "tail -n 1 runs/repro-30330/{baseline,candidate,serial}/pytest.log",
+      "git diff --diff-filter=MD --name-status b61fa35 5210d25 -- tests"
+    ],
+    "independent": [
+      "git clone --no-local <integ worktree> runs/repro-30330/independent/{baseline,accelerated}; git checkout --detach <sha>",
+      "env -u PYTHONPATH -u PYTHONHOME /opt/homebrew/bin/python3.11 -I -m venv <d>/.venv; <d>/.venv/bin/python -I -m pip install numpy==2.4.6 scipy==1.17.1 pytest==9.2.0 mpmath==1.4.1; pip install --no-deps -e .",
+      "(cd /tmp) <d>/.venv/bin/python -I scripts/emit_dump.py <label> raw",
+      "<venv>/bin/python -I scripts/run_subject.py <label> raw/<label>_gelu_exact_emitted.py raw/correctness [--hide-scipy]",
+      "baseline/.venv/bin/python -I scripts/compare.py raw/correctness baseline accelerated accelerated_fallback",
+      "(cd <d>) env -u PYTHONPATH .venv/bin/python -I -m rek.verify.exhaustive --family gelu_exact --domain float32_all --workers 6 --out certs/<d>",
+      "(cd <d>) env -u PYTHONPATH .venv/bin/python -I -m rek.verify.exhaustive --family gelu_exact --domain float16_all --workers 6 --out certs/<d>",
+      "accelerated/.venv/bin/python -I scripts/bitdiff_f32.py raw/baseline_gelu_exact_emitted.py raw/accelerated_gelu_exact_emitted.py",
+      "accelerated/.venv/bin/python -I scripts/bench_warm.py raw/baseline_gelu_exact_emitted.py raw/accelerated_gelu_exact_emitted.py raw/bench_warm.json 60",
+      "accelerated/.venv/bin/python -I scripts/bench_cold.py baseline/.venv/bin/python raw/baseline_gelu_exact_emitted.py accelerated/.venv/bin/python raw/accelerated_gelu_exact_emitted.py raw/bench_cold.json 15"
+    ]
+  },
+  "hardware": {
+    "machine": "Apple M2 Pro (arm64)",
+    "logical_cores": 10,
+    "memory_gib": 16,
+    "os": "macOS 27.0",
+    "python": "3.11.12 (main, Apr  8 2025, 14:15:29) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "mpmath": "1.4.1",
+    "pytest": "9.2.0",
+    "gpu": "not used"
+  },
+  "limitations": [
+    "Single Apple M2 Pro machine and one session. No other CPU, scipy build or libm was tested.",
+    "The candidate and baseline suites ran at overlapping times (about 11 minutes each, started one minute apart), and the independent exhaustive runs overlapped them. The serial run is the only one whose isolation was intended; whether other work ran during it is not recorded in the artifacts.",
+    "The candidate run failed test_floor_wait_overshoot_is_small (3.90 ms overshoot against a 3 ms limit). The serial rerun of the same commit passed. This report states both results and gives no cause.",
+    "The exhaustive verifier uses math.erfc as its float64 reference, the same routine as the baseline code, so its independence is partial.",
+    "The mpmath 60-digit check covers about 1.1 million sampled inputs (edge values, odd shapes, seeded random, all 65536 float16 patterns). It is a sample, not an exhaustive check of all 2^32 float32 inputs.",
+    "Bitwise equality of baseline and accelerated over all 2^32 float32 patterns holds for scipy 1.17.1 and this libm only. NaN payload bits are excluded from the comparison; only NaN-ness is compared.",
+    "The fallback runtime (scipy hidden) was checked on sampled sets only. Its exhaustive float32 behaviour is not certified.",
+    "Warm benchmark ran both emitted modules in one process with scipy loaded; the baseline code does not use scipy. Effect on the baseline timing is believed small but untested.",
+    "One unrelated python3.14 process used about one core during all independent timing. Cold and warm numbers carry that load.",
+    "Exhaustive elapsed_s values were taken under load and are not performance evidence.",
+    "Measured warm speed-ups are lower than the author figure at 1x4096 (3.89x here against 4.9x claimed). Cold one-shot runs are slower with the accelerated version.",
+    "CPU only. No GPU path, no v2 device path and no GPU or v2 speedup is claimed or measured.",
+    "Tests listed as skipped (device, torch, secret generator) were not run; nothing about them is claimed.",
+    "The independent scripts and raw files live under runs/repro-30330/independent/, which is git-ignored and not part of this commit."
+  ],
+  "verdict": {
+    "status": "scoped pass with one recorded failure",
+    "summary": "On this machine the accelerated emitted source reproduces its exhaustive float32 and float16 certificates, matches the baseline bit for bit on all 2^32 float32 inputs (NaN payloads excluded), and is faster in warm use (median paired ratio 1.26x at 1x16, 3.89x at 1x4096, 3.70x at 64x4096). A fresh process pays about 100 ms to import scipy, so a single call in a new process is slower. The full suite gives 630 passed at baseline, 654 passed with 1 failed at the candidate, and 655 passed with 0 failed in the serial rerun. The candidate failure is reported as observed. Claims beyond this machine, the CPU path and the sampled mpmath checks are not made."
+  }
+}

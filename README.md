@@ -163,5 +163,13 @@ New commands (usage lines checked with `--help`):
 ```
 
 - `audit` lists extra, missing, modified and renamed files of a run bundle. `replay-failure` re-executes recorded failed cases. `anchors` (the custodian command, not a `rek` subcommand) compares a run with the custodian's write-once receipts.
-- `v2-solve` and `attn-solve` are both in branch `v2` (source commits are listed in the delivery commit message); `PYTHONPATH=src .venv/bin/python -m rek attn-solve --help` runs there.
+- `v2-solve` and `attn-solve` are available together in this integration; `PYTHONPATH=src .venv/bin/python -m rek attn-solve --help` runs there.
 - GPU steps need `private/gpu.json` (see Real-device validation above). Without it they report `blocked`.
+
+## REK-90 integration
+
+See [the CPU study](docs/neon90.md) and its two JSON reports for gated MLA schedule selection. The development sets for the historical discovery results and the six REK-90 synthetic evaluation shapes measure different tasks.
+
+The integration starts from the PR 11 merge `db48c06`. The original GELU emitter and original certificates at historical `b61fa35` are available byte-for-byte at `d771ec14727edfcc4627a5044ffade3d4464ec5b`. Use a full clone for provenance checks. The next snapshot brings in the remaining v2 changes through historical `da0c879`. The local source revisions named in historical reports are preserved as experiment metadata. Their intermediate history and private fixtures are excluded. Both the paired benchmark and provenance tests resolve the new baseline. No numerical gates changed.
+
+For CPU verification use Python 3.11.12 and install `uv pip install -p .venv/bin/python -e '.[test,verify,cpu-fast]' numpy==2.4.6 scipy==1.17.1 mpmath==1.4.1 pytest==9.2.0`. Run `.venv/bin/python -I -m pytest -q -rs`. Secret-dependent and hardware-dependent tests require separately authorized environments.

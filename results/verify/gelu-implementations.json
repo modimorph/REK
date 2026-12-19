@@ -1,0 +1,45 @@
+{
+ "family": "gelu_exact",
+ "implementations": {
+  "accelerated": {
+   "backend_note": "module attribute ERF_BACKEND when scipy imports; the certificate JSON does not record the backend, it is taken from commit 3ba33cd, whose exhaustive run had scipy installed (unverified inside the certificate itself)",
+   "certificates": {
+    "float16_all": {
+     "path": "results/verify/exhaustive_gelu_exact_float16_all.json",
+     "sha256": "21bfdc9c45300d944c14287943188e2313ba17e9f61afb581e52f64522fd802d"
+    },
+    "float32_all": {
+     "path": "results/verify/exhaustive_gelu_exact_float32_all.json",
+     "sha256": "3d8deccaf95e9a9e29686d9477bbef74a5dde769fb731cb1b8e8bb1a6b6c6acd"
+    }
+   },
+   "emitted_source_sha256": "a60dc9ca7ae87d4a2ccaf54db67207abf02a12bb0b1491aa09381c1cc83c6435",
+   "fallback_backend": "math.erfc",
+   "runtime_backend": "scipy.special.erfc",
+   "source_commit": "3ba33cd"
+  },
+  "original": {
+   "backend_note": "per-element np.frompyfunc(math.erfc); no ERF_BACKEND attribute in this source",
+   "certificates": {
+    "float16_all": {
+     "path": "results/verify/original/exhaustive_gelu_exact_float16_all.json",
+     "sha256": "8d0a8bedc935166b0c74c49214733e544464e277df113b61d9a914f73bd8d310"
+    },
+    "float32_all": {
+     "path": "results/verify/original/exhaustive_gelu_exact_float32_all.json",
+     "sha256": "683193dd80c11ff3f7de8c07380fc44f1ff25183c49d3c7c5735ec1ca72f40ac"
+    }
+   },
+   "emitted_source_sha256": "05c629a7cf66d407f0a785da810d121ffd5bc72097da3208e1efd34263d41cb9",
+   "runtime_backend": "math.erfc",
+   "source_commit": "b61fa35"
+  }
+ },
+ "limits": [
+  "The original certificate applies only to the original emitted source (05c629a7...) running math.erfc.",
+  "The accelerated certificates apply only to the accelerated emitted source (a60dc9ca...) and are not recorded as covering the math.erfc fallback runtime.",
+  "The accelerated source falls back to math.erfc automatically when scipy is missing. That is a different runtime than the one certified, even with the same generated source. No certificate transfers to it automatically.",
+  "No certificate transfers between the two implementations. Each covers its own source digest, machine and numpy build only."
+ ],
+ "schema": "rek.gelu_implementations.v1"
+}
