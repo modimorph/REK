@@ -1,0 +1,152 @@
+{
+  "source_sha256": "7ed2fdc4aad8d3daecff71ac11de5bcc713bb131e9228fa6b15f0cf6ff10b87d",
+  "scope": "Synthetic CPU NumPy, reduced model width 64, no target device or original weights. Shared projection and gate helpers.",
+  "numpy": "2.4.6",
+  "base": "da0c879",
+  "tests": [
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 11,
+      "seed_inputs": 12,
+      "method": "absorbed_prefill",
+      "max_abs_error": 7.481739385806208e-07,
+      "max_error_over_bound": 0.15727353389961482,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 11,
+      "seed_inputs": 12,
+      "method": "absorbed_decode",
+      "max_abs_error": 7.481739385806208e-07,
+      "max_error_over_bound": 0.1682402779270396,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 31,
+      "seed_inputs": 32,
+      "method": "absorbed_prefill",
+      "max_abs_error": 9.340113447109388e-07,
+      "max_error_over_bound": 0.31271663758286344,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 31,
+      "seed_inputs": 32,
+      "method": "absorbed_decode",
+      "max_abs_error": 9.340113447109388e-07,
+      "max_error_over_bound": 0.28869689794603826,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 43,
+      "seed_inputs": 44,
+      "method": "absorbed_prefill",
+      "max_abs_error": 1.0356531633393118e-06,
+      "max_error_over_bound": 0.19738804386170444,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 2,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 43,
+      "seed_inputs": 44,
+      "method": "absorbed_decode",
+      "max_abs_error": 8.568392290131399e-07,
+      "max_error_over_bound": 0.23968124990408674,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 96,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 11,
+      "seed_inputs": 12,
+      "method": "absorbed_prefill",
+      "max_abs_error": 3.785748104057074e-06,
+      "max_error_over_bound": 0.5366286708628653,
+      "passed": true,
+      "elements": 1088
+    },
+    {
+      "dims": {
+        "tokens": 17,
+        "model": 64,
+        "heads": 96,
+        "latent": 512,
+        "content": 128,
+        "shared": 64,
+        "value": 128
+      },
+      "seed_weights": 11,
+      "seed_inputs": 12,
+      "method": "absorbed_decode",
+      "max_abs_error": 4.471201518974066e-06,
+      "max_error_over_bound": 0.5366286708628653,
+      "passed": true,
+      "elements": 1088
+    }
+  ]
+}
