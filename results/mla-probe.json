@@ -1,0 +1,182 @@
+{
+  "experiment": "rek-gated-mla-cpu-probe",
+  "source_note": "Absorbed MLA with an extra shared unrotated NoPE key slice, modelled on the public Kimi modeling_kimi_linear.py and the Kimi paper NoPE section; dims are reduced and synthetic.",
+  "execution": "CPU numpy only; candidate float32, reference float64. No Etched or other accelerator execution is claimed.",
+  "tolerance": {
+    "rule": "abs(candidate - reference) <= atol + rtol * abs(reference), elementwise",
+    "atol": 2e-06,
+    "rtol": 2e-05
+  },
+  "dims": {
+    "tokens": 7,
+    "model": 16,
+    "heads": 2,
+    "latent": 8,
+    "content": 6,
+    "shared": 4,
+    "value": 5
+  },
+  "seed": 7,
+  "probe_assumption": "Black box returns the gated attention output before the output projection; attention weights are public, gate weights hidden.",
+  "cases": [
+    {
+      "name": "prefill_channel_gate",
+      "kind": "prefill",
+      "gate": "channel",
+      "max_abs_error": 1.983837308872083e-07,
+      "max_error_over_bound": 0.029739907301620225,
+      "passed": true,
+      "elements": 112,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "prefill_head_gate",
+      "kind": "prefill",
+      "gate": "head",
+      "max_abs_error": 3.3231400742295136e-07,
+      "max_error_over_bound": 0.026023271803382222,
+      "passed": true,
+      "elements": 112,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "prefill_none_gate",
+      "kind": "prefill",
+      "gate": "none",
+      "max_abs_error": 5.225919013085445e-07,
+      "max_error_over_bound": 0.08245747172097596,
+      "passed": true,
+      "elements": 112,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "decode_channel_gate_aligned",
+      "kind": "decode",
+      "gate": "channel",
+      "max_abs_error": 3.8075957564664975e-07,
+      "max_error_over_bound": 0.037144858171141444,
+      "passed": true,
+      "elements": 112,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "decode_cache_shift_negative",
+      "kind": "decode_negative",
+      "gate": "channel",
+      "cache_shift": 1,
+      "max_abs_error": 0.8243186344734472,
+      "max_error_over_bound": 43343.44834708704,
+      "passed": false,
+      "elements": 112,
+      "expected_pass": false,
+      "ok": true
+    },
+    {
+      "name": "wrong_gate_none_negative",
+      "kind": "gate_negative",
+      "gate": "channel",
+      "applied_gate": "none",
+      "max_abs_error": 2.09990964225877,
+      "max_error_over_bound": 186539.85458765418,
+      "passed": false,
+      "elements": 112,
+      "expected_pass": false,
+      "ok": true
+    },
+    {
+      "name": "wrong_gate_head_negative",
+      "kind": "gate_negative",
+      "gate": "channel",
+      "applied_gate": "head",
+      "max_abs_error": 0.9496267755642431,
+      "max_error_over_bound": 137651.51280065763,
+      "passed": false,
+      "elements": 112,
+      "expected_pass": false,
+      "ok": true
+    },
+    {
+      "name": "shared_key_dropped_negative",
+      "kind": "shared_key_negative",
+      "gate": "channel",
+      "max_abs_error": 0.5239753250008297,
+      "max_error_over_bound": 62005.09224385213,
+      "passed": false,
+      "elements": 112,
+      "expected_pass": false,
+      "ok": true
+    },
+    {
+      "name": "causal_future_invariance",
+      "kind": "causal",
+      "prefix_tokens": 4,
+      "max_abs_error": 3.283026519529386e-07,
+      "max_error_over_bound": 0.013730074666747763,
+      "passed": true,
+      "elements": 64,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "probe_channel_gate",
+      "kind": "black_box_probe_heldout",
+      "true_gate": "channel",
+      "inferred_gate": "channel",
+      "hypothesis_used": "channel",
+      "classification_ok": true,
+      "max_abs_error": 1.6653345369377348e-15,
+      "max_error_over_bound": 1.0928693057299804e-10,
+      "passed": true,
+      "elements": 210,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "probe_head_gate",
+      "kind": "black_box_probe_heldout",
+      "true_gate": "head",
+      "inferred_gate": "head",
+      "hypothesis_used": "head",
+      "classification_ok": true,
+      "max_abs_error": 3.219646771412954e-15,
+      "max_error_over_bound": 2.0220212657260204e-10,
+      "passed": true,
+      "elements": 210,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "probe_no_gate_negative_control",
+      "kind": "black_box_probe_heldout",
+      "true_gate": "none",
+      "inferred_gate": "none",
+      "hypothesis_used": "none",
+      "classification_ok": true,
+      "max_abs_error": 0.0,
+      "max_error_over_bound": 0.0,
+      "passed": true,
+      "elements": 210,
+      "expected_pass": true,
+      "ok": true
+    },
+    {
+      "name": "probe_wrong_hypothesis_negative",
+      "kind": "black_box_probe_heldout",
+      "true_gate": "channel",
+      "inferred_gate": "channel",
+      "hypothesis_used": "head",
+      "classification_ok": true,
+      "max_abs_error": 0.9609874979019215,
+      "max_error_over_bound": 86127.13759178451,
+      "passed": false,
+      "elements": 210,
+      "expected_pass": false,
+      "ok": true
+    }
+  ],
+  "all_ok": true
+}
