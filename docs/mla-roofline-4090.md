@@ -39,3 +39,17 @@ done
 Check the target name, grid, block size, fixture digest and byte units before using the two matching per-launch byte counters with `--dram-read-bytes`, `--dram-write-bytes` and `--counter-source` in graph mode. The CLI cannot authenticate supplied counters. Without them it abstains.
 
 The Mac run had 42 passes and 16 device skips. All 58 passed on the GPU host. An initial simulated kernel used a non-subscriptable mock. Replacing it with a class implementing indexing fixed the failing CPU test. The public-width CPU comparison was also corrected to use the CPU tolerance and rerun. A truncated profiler capture and interrupted SSH attempts were excluded. No external replication yet.
+
+## Larger case and experimental tiling
+
+With 1,024 keys, seed 99137 and one warp, the graph median was 195.29 µs over 30 blocks of 20 kernels. The measured fraction was 10.01% using the same model and a fresh calibration. Use the commands above with `--tokens 1024 --seed 99137 --num-warps 1` and add `--graph-launches 10 --replays-per-block 2` to the graph run. These are reduced head widths, independent of the public-width checks.
+
+Run `PYTHONPATH=src python -m tools.screen_mla_tiles` from the root to replay the alternative schedule screen. The first tuple (0,16,1) denotes the one-query reference. Twelve alternatives span 16 or 32 queries, 16 or 32 keys and one, two or four warps. We selected (16,32,2) among tiled candidates on 256 keys, seed 7. It was slightly slower than the reference there (18.75 vs 18.55 µs). We froze the choice before new lengths with seed 99137.
+
+| Keys | Tiled µs | One-query µs |
+| --- | ---: | ---: |
+| 257 | 27.29 | 17.88 |
+| 384 | 36.26 | 42.94 |
+| 512 | 53.86 | 54.34 |
+
+These are exploratory unpaired medians, not a production routing policy. The tail regression at 257 keys rules out a blanket substitution. The tiled path stays opt-in. No existing dispatch was changed.

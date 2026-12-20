@@ -4,9 +4,14 @@ Compares against explicit FP64 expanded K/V via rek.contracts.compare(..., path=
 tolerances on CPU, GPU tolerances on GPU) plus a shared-key removal negative control.
 """
 from __future__ import annotations
-import argparse, json, math, sys
+
+import argparse
+import json
+import math
+import sys
 from pathlib import Path
 from typing import Any
+
 import numpy as np
 
 _SRC = str(Path(__file__).resolve().parents[1] / "src")
@@ -15,8 +20,14 @@ if _SRC not in sys.path:
 
 from rek import mla_device as md
 from rek.contracts import (
-    EXIT_BACKEND_UNAVAILABLE, EXIT_CONTRACT, EXIT_OK, EXIT_VERIFY_FAILED,
-    ContractError, compare, framed_digest, record_digest,
+    EXIT_BACKEND_UNAVAILABLE,
+    EXIT_CONTRACT,
+    EXIT_OK,
+    EXIT_VERIFY_FAILED,
+    ContractError,
+    compare,
+    framed_digest,
+    record_digest,
 )
 
 SCHEMA = "rek.mla_public_width/1"

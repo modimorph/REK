@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import mla_roofline as mr
+
 from rek import mla_device as md
 from rek import mla_probe as mp
 from rek.contracts import (
@@ -242,10 +243,10 @@ class _FakeCudaTensor:
         self.shape = self._arr.shape
         self.ndim = self._arr.ndim
 
-    def to(self, _dev: object, non_blocking: bool = False) -> "_FakeCudaTensor":
+    def to(self, _dev: object, non_blocking: bool = False) -> _FakeCudaTensor:
         return self
 
-    def contiguous(self) -> "_FakeCudaTensor":
+    def contiguous(self) -> _FakeCudaTensor:
         return self
 
     def is_contiguous(self) -> bool:
@@ -254,21 +255,21 @@ class _FakeCudaTensor:
     def stride(self, dim: int) -> int:
         return int(self._arr.strides[dim] // self._arr.itemsize)
 
-    def fill_(self, val: float) -> "_FakeCudaTensor":
+    def fill_(self, val: float) -> _FakeCudaTensor:
         self._arr.fill(val)
         return self
 
-    def copy_(self, other: "_FakeCudaTensor") -> "_FakeCudaTensor":
+    def copy_(self, other: _FakeCudaTensor) -> _FakeCudaTensor:
         self._arr[...] = other._arr
         return self
 
-    def reshape(self, *shape: int) -> "_FakeCudaTensor":
+    def reshape(self, *shape: int) -> _FakeCudaTensor:
         return _FakeCudaTensor(self._arr.reshape(*shape))
 
-    def detach(self) -> "_FakeCudaTensor":
+    def detach(self) -> _FakeCudaTensor:
         return self
 
-    def cpu(self) -> "_FakeCudaTensor":
+    def cpu(self) -> _FakeCudaTensor:
         return self
 
     def numpy(self) -> np.ndarray:
@@ -292,7 +293,7 @@ def test_fake_cuda_graph_ncu_and_validation_failure_paths(monkeypatch: pytest.Mo
         def record(self) -> None:
             self.t = state["now_ms"]
 
-        def elapsed_time(self, other: "_FakeEvent") -> float:
+        def elapsed_time(self, other: _FakeEvent) -> float:
             return max(other.t - self.t, 1e-6)
 
     class _FakeStream:
