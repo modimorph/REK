@@ -15,7 +15,7 @@ from rek.emit.cpu import render_cpu
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "results" / "verify" / "gelu-implementations.json"
-ORIGINAL_COMMIT = "d771ec14727edfcc4627a5044ffade3d4464ec5b"
+ORIGINAL_COMMIT = "fd88599972614bd01802b6abcedb831b2ec45170"
 DOMAINS = {
     "float16_all": {"domain_size": 65536, "count": 65536, "finite_inputs": 63488, "nan_inputs": 2046},
     "float32_all": {"domain_size": 4294967296, "count": 4294967296, "finite_inputs": 4278190080, "nan_inputs": 16777214},
